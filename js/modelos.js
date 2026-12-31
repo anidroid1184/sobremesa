@@ -1,28 +1,29 @@
 // Toda la vajilla y la comida se modela con código: no hay archivos 3D ni fotos.
 import * as T from '../lib/three.module.min.js';
 import { CAPAS, VASOS, TOQUES, PLATOS } from './datos.js';
+import { COCINA } from './cocina.js';
 
 const { PI, sin, cos, min, max, abs, sqrt, floor } = Math, TAU = PI * 2;
-const V = (x, y, z) => new T.Vector3(x, y, z);
+export const V = (x, y, z) => new T.Vector3(x, y, z);
 const mez = (a, b, t) => a + (b - a) * t;
-const azar = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-const col = c => new T.Color(c);
+export const azar = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+export const col = c => new T.Color(c);
 
 // ---------- materiales ----------
-const loza = c => new T.MeshPhysicalMaterial({ color: c, roughness: .28, clearcoat: .7, clearcoatRoughness: .15, side: T.DoubleSide });
-const mate = (c, r = .7, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, ...o });
-const brillo = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, ...o });
-const vertices = (r = .75) => new T.MeshStandardMaterial({ vertexColors: true, roughness: r, side: T.DoubleSide });
+export const loza = c => new T.MeshPhysicalMaterial({ color: c, roughness: .28, clearcoat: .7, clearcoatRoughness: .15, side: T.DoubleSide });
+export const mate = (c, r = .7, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, ...o });
+export const brillo = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, ...o });
+export const vertices = (r = .75) => new T.MeshStandardMaterial({ vertexColors: true, roughness: r, side: T.DoubleSide });
 const vidrio = () => new T.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: .09, roughness: .03, clearcoat: 1, envMapIntensity: 2.4, side: T.DoubleSide, depthWrite: false });
 
-function malla(g, m, x = 0, y = 0, z = 0, sombra = true) {
+export function malla(g, m, x = 0, y = 0, z = 0, sombra = true) {
   const o = new T.Mesh(g, m); o.position.set(x, y, z);
   o.castShadow = sombra; o.receiveShadow = true; return o;
 }
-function grupo(...h) { const g = new T.Group(); h.forEach(x => g.add(x)); return g; }
+export function grupo(...h) { const g = new T.Group(); h.forEach(x => g.add(x)); return g; }
 
 // Superficie f(u,v,vector,color) -> malla de triángulos
-function superficie(f, nu, nv, conColor) {
+export function superficie(f, nu, nv, conColor) {
   const p = [], c = [], ix = [], v = V(), k = new T.Color();
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     f(i / nu, j / nv, v, k); p.push(v.x, v.y, v.z); if (conColor) c.push(k.r, k.g, k.b);
@@ -35,7 +36,7 @@ function superficie(f, nu, nv, conColor) {
   if (conColor) g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   g.setIndex(ix); g.computeVertexNormals(); return g;
 }
-function caja(w, h, d, r = .06, s = 4) {
+export function caja(w, h, d, r = .06, s = 4) {
   const g = new T.BoxGeometry(w, h, d, s, s, s), p = g.attributes.position, n = g.attributes.normal, v = V(), q = V();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
@@ -44,9 +45,9 @@ function caja(w, h, d, r = .06, s = 4) {
   }
   return g;
 }
-const curva = pts => new T.SplineCurve(pts.map(p => new T.Vector2(...p)));
-const torno = (pts, n = 72) => new T.LatheGeometry(pts, n);
-function disco(r, h, b = .1, n = 56) { // cilindro de bordes redondos
+export const curva = pts => new T.SplineCurve(pts.map(p => new T.Vector2(...p)));
+export const torno = (pts, n = 72) => new T.LatheGeometry(pts, n);
+export function disco(r, h, b = .1, n = 56) { // cilindro de bordes redondos
   const q = [new T.Vector2(.0001, 0)];
   for (let i = 0; i <= 6; i++) { const a = -PI / 2 + i / 6 * PI / 2; q.push(new T.Vector2(r - b + cos(a) * b, b + sin(a) * b)); }
   for (let i = 0; i <= 6; i++) { const a = i / 6 * PI / 2; q.push(new T.Vector2(r - b + cos(a) * b, h - b + sin(a) * b)); }
@@ -63,12 +64,12 @@ export function dibujarArte(cx, s, cafe, leche) {
   };
   [[1.02, 1], [.9, 0], [.8, 1], [.68, 0], [.58, 1], [.45, 0], [.36, 1]].forEach(([k, w]) => cora(k, w ? leche : cafe));
 }
-let _arte;
-function texArte() {
-  if (_arte) return _arte;
+const _arte = {};
+function texArte(cafe = '#9a5426') {
+  if (_arte[cafe]) return _arte[cafe];
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-  x.filter = 'blur(1.5px)'; dibujarArte(x, 512, '#9a5426', '#fff1dc');
-  _arte = new T.CanvasTexture(c); _arte.colorSpace = T.SRGBColorSpace; _arte.anisotropy = 4; _arte.userData = { fija: true }; return _arte;
+  x.filter = 'blur(1.5px)'; dibujarArte(x, 512, cafe, '#fff1dc');
+  const t = _arte[cafe] = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.userData = { fija: true }; return t;
 }
 
 // ---------- vajilla ----------
@@ -77,10 +78,15 @@ const FORMAS = {
   tacita: { r: .82, y: 1.05, pl: 1.36, fuera: [[.42, .06], [.5, .1], [.7, .4], [.79, .75], [.82, 1.05]], dentro: [[0, .16], [.42, .19], [.64, .46], [.73, .78], [.76, 1.05]], asa: [.745, .62, .25, .25] },
   tarro:  { r: .98, y: 2, fuera: [[.8, 0], [.93, .1], [.98, .5], [.98, 1.4], [.98, 2]], dentro: [[0, .12], [.8, .15], [.9, .5], [.91, 1.4], [.91, 2]], asa: [.945, 1.02, .5, 0] },
   vaso:   { r: .92, y: 2.7, vid: 1, fuera: [[.68, 0], [.75, .06], [.8, .8], [.86, 1.8], [.92, 2.7]], dentro: [[0, .17], [.68, .19], [.75, .8], [.81, 1.8], [.87, 2.7]] },
+  rocas:  { r: .98, y: 1.5, vid: 1, fuera: [[.82, 0], [.88, .06], [.93, .7], [.98, 1.5]], dentro: [[0, .2], [.8, .22], [.87, .7], [.93, 1.5]] },
+  botella:{ r: .8, y: 2.85, vid: 1, tope: 2.05, fuera: [[.72, 0], [.78, .07], [.8, .7], [.8, 1.5], [.66, 1.95], [.36, 2.3], [.33, 2.85]], dentro: [[0, .1], [.7, .12], [.74, .7], [.74, 1.5], [.6, 1.93], [.31, 2.3], [.28, 2.85]] },
+  llevar: { r: 1, y: 2.35, fuera: [[.7, 0], [.73, .04], [.86, 1.2], [1, 2.35]], dentro: [[0, .08], [.68, .1], [.81, 1.2], [.95, 2.35]] },
+  coctel: { r: 1.2, y: 2.3, vid: 1, recto: 1, fuera: [[.75, 0], [.7, .05], [.1, .14], [.07, .3], [.07, 1.05], [1.2, 2.3]], dentro: [[0, 1.13], [.06, 1.17], [1.15, 2.3]] },
+  chemex: { r: 1, y: 2.75, vid: 1, tope: 1.02, fuera: [[.86, 0], [.98, .1], [.95, .6], [.42, 1.45], [.5, 1.75], [1, 2.75]], dentro: [[0, .1], [.85, .12], [.9, .6], [.37, 1.45], [.45, 1.75], [.95, 2.75]] },
   copa:   { r: .84, y: 2.7, vid: 1, fuera: [[.7, 0], [.66, .06], [.16, .14], [.13, .4], [.35, .75], [.78, 1.25], [.88, 1.9], [.84, 2.7]], dentro: [[0, .8], [.3, .84], [.72, 1.28], [.83, 1.9], [.79, 2.7]] }
 };
 export function vajilla(k, c) {
-  const f = FORMAS[k], fu = curva(f.fuera).getPoints(28), de = curva(f.dentro).getPoints(28);
+  const f = FORMAS[k], pts = q => f.recto ? q.map(p => new T.Vector2(...p)) : curva(q).getPoints(36), fu = pts(f.fuera), de = pts(f.dentro);
   const borde = [new T.Vector2((f.r + de.at(-1).x) / 2, f.y + .035)];
   const g = new T.Group(), m = f.vid ? vidrio() : loza(c);
   const cuerpo = malla(torno([new T.Vector2(.0001, fu[0].y), ...fu, ...borde, ...[...de].reverse().map(p => new T.Vector2(max(p.x, .0001), p.y))]), m, 0, 0, 0, !f.vid);
@@ -90,6 +96,8 @@ export function vajilla(k, c) {
     const a = malla(new T.TorusGeometry((f.r + de.at(-1).x) / 2, .025, 8, 72), aro, 0, f.y + .01, 0, false); a.rotation.x = PI / 2; a.renderOrder = 6; g.add(a);
   }
   if (f.asa) { const [x, y, r, inc] = f.asa, a = malla(new T.TorusGeometry(r, .085, 14, 40, PI), m, x, y); a.rotation.z = -PI * .5 - inc; g.add(a); }
+  if (k === 'llevar') g.add(malla(torno([[.785, .62], [.8, .62], [.925, 1.62], [.905, 1.62]].map(p => new T.Vector2(...p))), mate('#c79a68', .95)));
+  if (k === 'chemex') { g.add(malla(torno([[.44, 1.22], [.58, 1.22], [.5, 1.46], [.62, 1.78], [.48, 1.78]].map(p => new T.Vector2(...p))), mate('#a8672f', .7))); const n = malla(new T.SphereGeometry(.09, 16, 12), mate('#5b3315'), 0, 1.46, .55); g.add(n); }
   let alza = 0;
   if (f.pl) {
     const p = curva([[0, .03], [f.pl * .42, .03], [f.pl * .8, .13], [f.pl, .25]]).getPoints(24), q = [...p].reverse().map(v => new T.Vector2(max(v.x - .01, .0001), v.y + .05));
@@ -97,7 +105,7 @@ export function vajilla(k, c) {
     g.add(malla(torno([...p, ...q]), m));
   }
   const ri = y => { y -= alza; for (let i = 1; i < de.length; i++) if (y <= de[i].y) { const a = de[i - 1], b = de[i]; return mez(a.x, b.x, max(0, (y - a.y) / (b.y - a.y || 1))); } return de.at(-1).x; };
-  return { g, ri, piso: de[0].y + alza + .015, boca: f.y + alza, r: f.pl || f.r + (f.asa ? .35 : 0), rb: f.r, vid: !!f.vid };
+  return { g, ri, piso: de[0].y + alza + .015, boca: f.y + alza, r: f.pl || f.r + (f.asa ? .35 : 0), rb: f.r, vid: !!f.vid, tope: f.tope, k };
 }
 function plato(r = 1.9, c = '#ffffff') {
   const p = curva([[0, .02], [r * .55, .02], [r * .78, .1], [r, .2]]).getPoints(26), q = [...p].reverse().map(v => new T.Vector2(max(v.x - .01, .0001), v.y + .06));
@@ -111,7 +119,7 @@ function liquido(k, ya, yb, ri, sig, conArte) {
   const lado = superficie((u, v, p, c) => { const y = ya + h * v, r = max(.01, ri(y) - .012), t = u * TAU; p.set(sin(t) * r, h * v, cos(t) * r); c.copy(A).lerp(B, .55 * T.MathUtils.smoothstep(v, .72, 1)); }, 60, N, true);
   const g = new T.Group(), s = malla(lado, m({ vertexColors: true, side: T.DoubleSide })); g.add(s);
   const tapa = (y, arr) => {
-    const r = max(.01, ri(ya + y) - .012), o = malla(new T.CircleGeometry(r, 60), arr && conArte ? m({ map: texArte() }) : m({ color: arr ? A : L.c }));
+    const r = max(.01, ri(ya + y) - .012), o = malla(new T.CircleGeometry(r, 60), arr && conArte ? m({ map: texArte(conArte) }) : m({ color: arr ? A : L.c }));
     o.rotation.x = arr ? -PI / 2 : PI / 2; o.position.y = y; g.add(o); if (a < 1) o.renderOrder = 2;
   };
   tapa(h, true); tapa(0, false); if (a < 1) s.renderOrder = 2;
@@ -134,7 +142,7 @@ export function frambuesa(e = .19) {
   for (let j = 0; j < 5; j++) for (let i = 0, n = [6, 8, 8, 6, 3][j]; i < n; i++) { const a = i / n * TAU + j * .4, r = e * [.62, .78, .7, .48, .18][j]; g.add(malla(s, m, cos(a) * r, e * (j * .32 - .3), sin(a) * r)); }
   return g;
 }
-function motas(n, r, yf, c, e, sem = 7) { // polvos y chispas, en una sola llamada de dibujo
+export function motas(n, r, yf, c, e, sem = 7) { // polvos y chispas, en una sola llamada de dibujo
   const colores = [].concat(c), R = azar(sem), o = new T.InstancedMesh(colores.length > 1 ? new T.CapsuleGeometry(.024, .1, 3, 8) : new T.TetrahedronGeometry(1), mate('#ffffff', .6), n), d = new T.Object3D();
   for (let i = 0; i < n; i++) {
     const a = R() * TAU, q = sqrt(R()) * r, x = cos(a) * q, z = sin(a) * q; d.position.set(x, yf(x, z), z); d.rotation.set(colores.length > 1 ? PI / 2 : R() * 6, R() * 6, R() * 6);
@@ -150,7 +158,7 @@ function texRodaja(c, pulpa) {
   x.fillStyle = pulpa; for (let i = 0; i < 9; i++) { x.save(); x.rotate(i / 9 * TAU); x.beginPath(); x.moveTo(0, -12); x.lineTo(-30, -92); x.quadraticCurveTo(0, -116, 30, -92); x.closePath(); x.fill(); x.restore(); }
   const t = new T.CanvasTexture(e); t.colorSpace = T.SRGBColorSpace; t.userData = { fija: true }; return _rod[c] = t;
 }
-function rodaja(c, pulpa) {
+export function rodaja(c, pulpa) {
   const cara = brillo('#fff', { map: texRodaja(c, pulpa) }); return malla(new T.CylinderGeometry(.5, .5, .09, 48), [mate(c, .5), cara, cara]);
 }
 function crema(r) {
@@ -159,10 +167,10 @@ function crema(r) {
 }
 function toque(k, r, alto, ctx) {
   const R = azar(k.length * 97 + 11), g = new T.Group(), pon = (o, a, q, y = 0) => { o.position.set(cos(a) * q, y, sin(a) * q); g.add(o); return o; };
-  const y = (x, z) => alto ? alto(x, z) : 0;
+  const y = (x, z) => alto ? alto(x, z) : 0, eh = min(1.1, max(.4, r / .8));
   switch (k) {
     case 'crema': g.add(crema(r * .98)); break;
-    case 'hielo': for (let i = 0; i < 4; i++) { const o = pon(malla(caja(.52, .52, .52, .08), new T.MeshPhysicalMaterial({ color: '#f2fbff', transparent: true, opacity: .55, roughness: .08, clearcoat: 1, envMapIntensity: 1.8 })), i * 1.6 + .4, r * .47, .08 + .07 * (i % 2)); o.rotation.set(.3 * i, i * .9, .25); o.renderOrder = 3; } break;
+    case 'hielo': for (let i = 0; i < 4; i++) { const o = pon(malla(caja(.52 * eh, .52 * eh, .52 * eh, .08 * eh), new T.MeshPhysicalMaterial({ color: '#f2fbff', transparent: true, opacity: .55, roughness: .08, clearcoat: 1, envMapIntensity: 1.8 })), i * 1.6 + .4, r * .47, .08 + .07 * (i % 2)); o.rotation.set(.3 * i, i * .9, .25); o.renderOrder = 3; } break;
     case 'malvavisco': for (let i = 0; i < 6; i++) { const o = pon(malla(disco(.21, .3, .08, 24), mate(i % 3 ? '#fffaf4' : '#ffc4d2', .8)), i ? i * TAU / 5 : 0, i ? r * .55 : 0, i ? 0 : .14); o.rotation.set(R() - .5, R() * 3, R() - .5); } break;
     case 'hilo': { const pts = []; for (let i = 0; i <= 70; i++) { const t = i / 70, a = t * TAU * 3.2, q = r * (ctx.crema ? .97 * (1 - t) ** .8 : .8 * (1 - t * .8)); pts.push(V(cos(a) * q, ctx.crema ? r * 1.5 * t ** .93 + .03 : .02, sin(a) * q)); } g.add(malla(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 200, .035, 8), brillo('#b85d10'))); break; }
     case 'pitillo': { const L = 3.3, c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#e5301f'; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.lineTo(64, 32); x.lineTo(32, 0); x.fill(); x.beginPath(); x.moveTo(0, 32); x.lineTo(32, 64); x.lineTo(0, 64); x.fill();
@@ -172,6 +180,11 @@ function toque(k, r, alto, ctx) {
     case 'rama': for (const s of [-1, 1]) { const o = malla(new T.CylinderGeometry(.085, .085, 2.1, 14, 1, true), mate('#8a4a20', .85, { side: T.DoubleSide }), s * .08, 1.05, 0); g.add(o); } break;
     case 'polvo': case 'cacao': case 'azucar': { const c = { polvo: '#a5521a', cacao: '#3f1a0d', azucar: '#ffffff' }[k]; const cre = ctx.crema && r * 1.45; g.add(motas(k === 'azucar' ? 420 : 170, r * (cre ? .6 : .8), (x, z) => cre ? cre * (1 - Math.hypot(x, z) / r) + .06 : y(x, z) + .012, c, .02)); break; }
     case 'chispas': g.add(motas(130, r, (x, z) => y(x, z) + .02, ['#ffffff', '#ffd84d', '#3d6ae8', '#e5301f', '#36b37e'], 1)); break;
+    case 'coco': case 'pistacho': { const cre = ctx.crema && r * 1.45; g.add(motas(k === 'coco' ? 150 : 110, r * (cre ? .6 : .85), (x, z) => (cre ? cre * (1 - Math.hypot(x, z) / r) + .05 : y(x, z)) + .015, k === 'coco' ? '#ffffff' : '#9bb552', k === 'coco' ? .032 : .042, 19)); break; }
+    case 'gotas': for (let i = 0; i < 16; i++) { const a = i * 2.4, q = r * .88 * sqrt((i + .4) / 16), o = pon(malla(new T.ConeGeometry(.075, .12, 14), brillo('#35160b')), a, q); o.position.y = y(o.position.x, o.position.z) + .05 + (ctx.crema ? r * 1.4 * (1 - q / r) : 0); } break;
+    case 'palillo': { g.add(malla(new T.CylinderGeometry(.025, .025, 1.5, 8), mate('#d9b27a'), 0, .3, 0), malla(new T.SphereGeometry(.2, 20, 14), brillo('#7d8f2e', { roughness: .35 }), 0, .5, 0), malla(new T.SphereGeometry(.07, 12, 8), brillo('#d8332a'), .19, .5, .02)); const e = malla(new T.SphereGeometry(.06, 12, 8), mate('#e5301f'), 0, 1.08, 0); g.add(e); g.position.set(0, y(0, 0), 0); break; }
+    case 'fresa': { const s = malla(superficie((u, v, p) => { const t = u * TAU, q = .3 * sqrt(max(0, sin(PI * v ** .72))) * (1 - .15 * v); p.set(sin(t) * q, .3 - v * .68, cos(t) * q); }, 28, 20), brillo('#e0243b', { roughness: .35, side: T.DoubleSide })); g.add(s); for (let i = 0; i < 26; i++) { const v = .15 + .75 * (i / 26), t = i * 2.4, q = .3 * sqrt(sin(PI * v ** .72)) * (1 - .15 * v); const e = malla(new T.SphereGeometry(.014, 6, 5), mate('#ffd98a'), sin(t) * q, .3 - v * .68, cos(t) * q, false); g.add(e); } for (let i = 0; i < 5; i++) { const h = hoja(.24); h.position.y = .29; h.rotation.set(-.1, i * TAU / 5, 0, 'YXZ'); g.add(h); } break; }
+    case 'barquillo': { const o = malla(new T.CylinderGeometry(.13, .13, 2.2, 20, 1, true), mate('#d99a4e', .8, { side: T.DoubleSide }), 0, 1.1, 0); g.add(o); for (let i = 0; i < 9; i++) { const a = malla(new T.TorusGeometry(.133, .014, 6, 24), mate('#7a3f17'), 0, .2 + i * .24, 0, false); a.rotation.set(PI / 2 + .35, 0, 0); g.add(a); } break; }
     case 'granos': for (let i = 0; i < 3; i++) { const o = pon(grano(.13), i * TAU / 3 + .4, r * .2); o.position.y = y(o.position.x, o.position.z) + .05 + (ctx.crema ? r * 1.1 : 0); o.rotation.y = i * 2; } break;
     case 'menta': for (let i = 0; i < 4; i++) { const o = hoja(.42); const X = ctx.mx ?? 0, Z = ctx.mz ?? 0; o.position.set(X, y(X, Z) + .06 + (ctx.crema ? r * 1.4 : 0), Z); o.rotation.set(-.55, i * TAU / 4 + .4, 0, 'YXZ'); g.add(o); } break;
     case 'bayas': for (let i = 0; i < 7; i++) { const o = i % 2 ? arandano() : frambuesa(), a = i * 2.4 + 1, q = r * .62 * sqrt((i + .3) / 7); pon(o, a, q); o.position.y = y(o.position.x, o.position.z) + .12 + (ctx.crema ? r * .9 : 0); } break;
@@ -192,11 +205,11 @@ function panCroissant() {
   }, 200, 40, true);
   return malla(g, vertices(.42));
 }
-function escurrido(perfil, largo, mat, grueso = .07) { // salsa que cae por un borde con goteo irregular
+export function escurrido(perfil, largo, mat, grueso = .07) { // salsa que cae por un borde con goteo irregular
   return malla(superficie((u, v, p) => { const t = u * TAU, L = largo(t), s = v * L, [r, y, nr, ny] = perfil(s), h = grueso * sqrt(max(0, 1 - v ** 8)); p.set(sin(t) * (r + nr * h), y + ny * h, cos(t) * (r + nr * h)); }, 120, 36), mat);
 }
-const formaPan = e => { const s = new T.Shape(); s.moveTo(-.95 * e, -.95 * e); s.quadraticCurveTo(0, -1.05 * e, .95 * e, -.95 * e); s.bezierCurveTo(1.05 * e, -.3 * e, .95 * e, .1 * e, 1.05 * e, .35 * e); s.bezierCurveTo(1.5 * e, 1.15 * e, .55 * e, 1.3 * e, 0, 1.25 * e); s.bezierCurveTo(-.55 * e, 1.3 * e, -1.5 * e, 1.15 * e, -1.05 * e, .35 * e); s.bezierCurveTo(-.95 * e, .1 * e, -1.05 * e, -.3 * e, -.95 * e, -.95 * e); return s; };
-function lonja(s, h, m, b = .06) { const g = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 24 }); g.rotateX(-PI / 2); g.translate(0, b, 0); return malla(g, m); }
+export const formaPan = e => { const s = new T.Shape(); s.moveTo(-.95 * e, -.95 * e); s.quadraticCurveTo(0, -1.05 * e, .95 * e, -.95 * e); s.bezierCurveTo(1.05 * e, -.3 * e, .95 * e, .1 * e, 1.05 * e, .35 * e); s.bezierCurveTo(1.5 * e, 1.15 * e, .55 * e, 1.3 * e, 0, 1.25 * e); s.bezierCurveTo(-.55 * e, 1.3 * e, -1.5 * e, 1.15 * e, -1.05 * e, .35 * e); s.bezierCurveTo(-.95 * e, .1 * e, -1.05 * e, -.3 * e, -.95 * e, -.95 * e); return s; };
+export function lonja(s, h, m, b = .06) { const g = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 24 }); g.rotateX(-PI / 2); g.translate(0, b, 0); return malla(g, m); }
 
 function hacerPlato(it) {
   const P = [], pieza = (o, n, d, caja) => { P.push({ o, n, d }); return o; };
@@ -245,6 +258,7 @@ function hacerPlato(it) {
       const R = azar(23), ch = new T.Group(); for (let i = 0; i < 15; i++) { const a = i * 2.4, q = 1.12 * sqrt((i + .4) / 15), o = malla(caja(.24, .18, .22, .05), brillo('#3a170b', { roughness: .4 }), cos(a) * q, .36, sin(a) * q); o.rotation.set(R() * .7, R() * 6, R() * .7); ch.add(o); } pieza(pon(ch), 'Trozos de chocolate', 'Medio derretidos');
       r = 1.1; y = () => g0 + .4; break; }
   }
+  if (COCINA[it.base]) { const q = COCINA[it.base](it, pieza, pon, base); r = q.r; y = (x, z) => g0 + q.y(x, z); ctx = q.ctx || {}; if (q.en) en.set(...q.en); }
   for (const k of it.tops) {
     if (TOQUES[k]?.d === 'bebida') continue;
     let o;
@@ -263,21 +277,26 @@ function hacerPlato(it) {
 
 function hacerBebida(it) {
   const j = vajilla(it.v, it.loza), P = [{ o: j.g, n: null }], tot = it.capas.reduce((s, c) => s + c[1], 0);
-  const cre = it.tops.includes('crema'), lleno = j.boca - (cre ? .1 : j.vid ? .32 : .16);
+  const cre = it.tops.includes('crema'), lleno = j.tope ?? j.boca - (cre ? .1 : j.vid ? .32 : .16);
+  const hay = k => it.capas.some(c => c[0] === k), tono = hay('matcha') ? '#6f9427' : hay('tepapa') ? '#8f6cc4' : hay('chai') ? '#a5622c' : hay('espresso') || hay('tinto') ? '#9a5426' : '#6b3018';
   let y = j.piso; const H = lleno - y;
+  if (it.tops.includes('boba')) { const g = new T.Group(), R = azar(41), m = brillo('#24100b'), s = new T.SphereGeometry(.105, 16, 12); for (let i = 0; i < 26; i++) { const Y = y + .1 + (i % 3) * .17, q = max(.05, j.ri(Y) - .1), a = i * 2.4 + R(); g.add(malla(s, m, cos(a) * q, Y, sin(a) * q)); } P.push({ o: g, n: TOQUES.boba.n, d: '', fondo: 1 }); }
   it.capas.forEach(([k, n], i) => {
-    const h = H * n / tot, g = liquido(k, y, y + h, j.ri, it.capas[i + 1]?.[0], it.tops.includes('arte') && i === it.capas.length - 1);
+    const h = H * n / tot, g = liquido(k, y, y + h, j.ri, it.capas[i + 1]?.[0], it.tops.includes('arte') && i === it.capas.length - 1 && tono);
     g.position.y = y; P.push({ o: g, n: CAPAS[k].n, d: `${Math.round(VASOS[it.v].ml * n / tot / 5) * 5} ml`, liq: true, h, c: CAPAS[k].c }); y += h;
   });
   const r = j.ri(lleno) - .05;
   for (const k of it.tops) {
-    if (k === 'arte' || TOQUES[k]?.d === 'plato') continue;
+    if (k === 'arte' || k === 'boba' || TOQUES[k]?.d === 'plato') continue;
     const o = toque(k, r, null, { crema: cre, mx: .1, mz: .15 }); let lado = 0;
     o.position.y = lleno;
-    if (k === 'pitillo' || k === 'rama') { o.position.set(-r * .35, j.vid ? j.piso + .05 : lleno - .9, -r * .35); o.rotation.set(-.09, 0, k === 'rama' ? .3 : .16); lado = 1; }
+    if (k === 'pitillo' || k === 'rama' || k === 'barquillo') { o.position.set(-r * .35, j.vid ? j.piso + .05 : lleno - .9, -r * .35); o.rotation.set(-.09, 0, k === 'rama' ? .3 : .16); lado = 1; }
+    if (k === 'fresa') { o.position.set(-j.rb * .8, j.boca + .02, .32); o.rotation.z = .5; lado = -1; }
     if (k === 'naranja' || k === 'limon') { const s = k === 'limon' ? 1 : -1; o.rotation.set(PI / 2, 0, 0); o.rotation.z = s * .5; o.position.set(s * j.rb * .82, j.boca + .12, .3); lado = -1; }
     P.push({ o, n: TOQUES[k].n, d: '', lado });
   }
+  if (it.v === 'llevar' && !cre && !it.tops.includes('arte')) { const w = mate('#fffaf3', .45, { side: T.DoubleSide }), t = grupo(malla(torno([[.0001, .16], [.78, .16], [.84, .3], [.94, .3], [.97, .14], [1.05, .1], [1.06, -.06], [1, -.06]].map(p => new T.Vector2(...p))), w), malla(caja(.26, .03, .1, .012), mate('#3b1a14'), 0, .3, .82)); t.position.y = j.boca; P.push({ o: t, n: 'Tapa', d: 'Lista para llevar' }); }
+  if (it.v === 'botella' && !it.tops.length) { const t = malla(disco(.36, .24, .05, 32), mate('#c98f55', .9)); t.position.y = j.boca - .04; P.push({ o: t, n: 'Corcho', d: '' }); }
   return P;
 }
 

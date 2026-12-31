@@ -28,6 +28,7 @@ export function crearFluido(gl, N = 128, D = 512) {
   let quieto = 9, golpes = [];
   const api = {
     textura: sal.texture, giro: 0,
+    reiniciar() { doble('volver', { v: arte, k: 1 }, tin); [vel.a, pre.a].forEach(t => { gl.setRenderTarget(t); gl.clear(); }); gl.setRenderTarget(null); quieto = 9; },
     revolver(px, py, fx, fy) { golpes.push([px, py, fx, fy]); quieto = 0; },
     paso(dt) {
       dt = min(dt, .033); quieto += dt;

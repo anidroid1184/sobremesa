@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Sobremesa</title>
-<meta name="claude:search" content="Creador de menús interactivos en 3D para cafés. Revuelve el latte de la portada, recorre bebidas y platos que se sirven solos, ábrelos por capas, ponlos en tu mesa y arma tu propia carta con un editor en vivo. Se ve como un estudio de comida en 3D con colores planos muy vivos. Parecido a un configurador de producto o una carta digital de restaurante.">
-<meta name="description" content="Crea la carta de tu café en 3D: bebidas que se sirven solas, platos que se abren por capas y una mesa que se va llenando.">
+<meta name="claude:search" content="Creador de menús interactivos en 3D para cafés, con un panel para administrar varias tiendas. Cada café tiene su carta: bebidas que se sirven por capas, sándwiches y dulces que se abren por dentro, ficha con origen y notas de cata, y una mesa que se llena. Trae decenas de recetas predefinidas y código QR para compartir. Colores planos muy vivos, comida modelada en 3D. Parecido a una carta digital de restaurante.">
+<meta name="description" content="Crea y administra las cartas de tus cafés en 3D: bebidas que se sirven solas, sándwiches que se abren por capas y fichas con el origen de cada café.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23e5301f'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%235a230f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bagel+Fat+One&family=Grandstander:wght@800&family=Unbounded:wght@800&family=Onest:wght@400..700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head><body data-vista="portada">
 <div id="fondo" aria-hidden="true"><i></i><i></i></div>
@@ -16,10 +16,16 @@
 
 <main>
 <section id="portada">
-  <div class="saludo"><h1 id="local">Sobremesa</h1><p id="lema">Café, algo rico y ningún afán</p>
-    <div class="fila"><button class="b lleno" id="entrar">Ver la carta</button><button class="b" id="crear">Crear mi menú</button></div></div>
+  <div class="saludo"><h1 id="local">Sobremesa</h1><p id="lema">Menús en 3D para cafés que quieren antojar</p>
+    <div class="fila"><button class="b lleno" id="entrar">Mis cafés</button><button class="b" id="segundo">Ver un ejemplo</button></div></div>
   <div class="hueco"></div>
   <p class="pista" id="pista">Sirviendo el café…</p>
+</section>
+
+<section id="panel" hidden>
+  <div class="hoja"><header><button class="marca" id="p-inicio" aria-label="Volver al inicio">Sobremesa</button><button class="b chico lleno" id="p-nuevo">Nuevo café</button></header>
+  <h2>Mis cafés</h2><p id="p-nota"></p><div id="tiendas"></div>
+  <footer><p>Tus cafés se guardan en este navegador. Descarga una copia para no perderlos o para seguir en otro equipo.</p><div class="fila"><button class="b chico" id="p-copia">Descargar copia</button><button class="b chico" id="p-abrir">Abrir copia o menú</button></div><input type="file" id="p-archivo" accept=".json,application/json" hidden></footer></div>
 </section>
 
 <section id="carta" hidden>
@@ -28,26 +34,29 @@
     <div class="fila"><button class="b chico" id="verlista">Lista</button><button class="b chico" id="editar">Editar</button><button class="b chico lleno" id="vermesa">Mesa <b id="cuenta">0</b></button></div></header>
   <div class="aire"></div>
   <div class="medio"><button class="flecha" id="antes" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div class="hueco"></div><button class="flecha" id="despues" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <footer aria-live="polite"><div class="texto"><p id="desc"></p><p id="ale"></p></div>
-    <div class="acc"><strong id="precio"></strong><button class="b" id="abrir" aria-pressed="false">Ver por dentro</button><button class="b lleno" id="poner">A mi mesa</button></div></footer>
+  <footer><div class="texto" aria-live="polite"><p id="desc"></p></div><div id="ficha" hidden></div>
+    <div class="acc"><strong id="precio"></strong><button class="b" id="conocer" aria-expanded="false" aria-controls="ficha">Descripción</button><button class="b" id="abrir" aria-pressed="false">Por dentro</button><button class="b lleno" id="poner">A mi mesa</button></div></footer>
 </section>
 
 <section id="mesa" hidden>
   <header><button class="b chico" id="mesavolver">Seguir mirando</button></header>
   <div class="hueco"></div>
-  <div class="pedido"><h2>Tu mesa</h2><ul id="pedido"></ul><p id="vacia">Todavía no hay nada servido. Vuelve a la carta y elige algo.</p><div class="total"><span>Total</span><strong id="total"></strong></div><p class="nota">Muéstrale esta pantalla a quien te atiende para pedir.</p></div>
+  <div class="pedido"><h2>Tu mesa</h2><ul id="pedido"></ul><p id="vacia">Todavía no hay nada servido. Vuelve a la carta y elige algo.</p><div class="total"><span>Total</span><strong id="total"></strong></div><a class="b lleno" id="whats" target="_blank" rel="noopener">Pedir por WhatsApp</a><p class="nota">Muéstrale esta pantalla a quien te atiende para pedir.</p></div>
 </section>
 
 <section id="editor" hidden>
   <div class="hueco"></div>
-  <div class="panel"><header><div class="seg" role="tablist"><button role="tab" id="t-items" aria-controls="p-items">Platos y bebidas</button><button role="tab" id="t-local" aria-controls="p-local">Mi café</button></div><button class="b chico lleno" id="listo">Listo</button></header>
-    <div id="p-items" role="tabpanel"></div><div id="p-local" role="tabpanel" hidden></div></div>
+  <div class="panel"><header><div class="seg" role="tablist"><button role="tab" id="t-items" aria-controls="p-items">Productos</button><button role="tab" id="t-local" aria-controls="p-local">Mi café</button><button role="tab" id="t-comp" aria-controls="p-comp">Compartir</button></div><button class="b chico lleno" id="listo">Listo</button></header>
+    <div id="p-items" role="tabpanel"></div><div id="p-local" role="tabpanel" hidden></div><div id="p-comp" role="tabpanel" hidden></div></div>
 </section>
 </main>
 
 <svg id="ola" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q12.5 2 25 12T50 12T75 12T100 12V120H0Z"/></svg>
 <dialog id="dlista"><header><h2>La carta</h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="listado"></div></dialog>
-<dialog id="dcomp"><header><h2>Compartir</h2><button class="b chico" data-cerrar>Cerrar</button></header><p id="compnota"></p><label for="codigo">Tu menú</label><textarea id="codigo" readonly rows="4"></textarea><button class="b lleno" id="copiar">Copiar</button><hr><label for="pegar">Abrir un menú que te enviaron</label><textarea id="pegar" rows="3" placeholder="Pega aquí el enlace o el código"></textarea><p id="pegarerr" role="alert"></p><button class="b" id="cargar">Abrir ese menú</button></dialog>
+<dialog id="dinfo"><header><h2 id="i-n"></h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="infocafe"></div></dialog>
+<dialog id="dcat"><header><h2>Agregar productos</h2><button class="b chico lleno" data-cerrar id="c-listo">Cerrar</button></header><input type="search" id="c-busca" placeholder="Busca: cold brew, sándwich, matcha…" aria-label="Buscar en el catálogo"><div id="c-propio"></div><div id="catalogo"></div></dialog>
+<dialog id="dnuevo"><header><h2>Nuevo café</h2><button class="b chico" data-cerrar>Cerrar</button></header><form id="n-forma"><label for="n-nombre">Nombre del café</label><input type="text" id="n-nombre" maxlength="28" required autocomplete="off"><span class="et">Empieza con</span><div id="n-paq"></div><button class="b lleno">Crear café</button></form></dialog>
+<dialog id="dabrir"><header><h2>Abrir</h2><button class="b chico" data-cerrar>Cerrar</button></header><p>Puede ser una copia de seguridad, el archivo de un café, o un enlace o código que te enviaron.</p><button class="b lleno" id="a-elegir">Elegir archivo</button><label for="a-pegar">O pega el enlace o el código</label><textarea id="a-pegar" rows="3"></textarea><p id="a-err" role="alert"></p><button class="b" id="a-cargar">Agregar a mis cafés</button></dialog>
 <div id="aviso" role="status"></div>
 <script type="module" src="js/app.js"></script>
 </body></html>

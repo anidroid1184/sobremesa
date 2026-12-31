@@ -1,0 +1,344 @@
+{
+ "slug": "sobremesa",
+ "local": "Sobremesa",
+ "lema": "Café, algo rico y ningún afán",
+ "moneda": "$",
+ "fondo": "#ff9eb5",
+ "loza": "#ffffff",
+ "letra": "gordita",
+ "hist": "Una casa de barrio con mesas largas. Tostamos cada semana en lotes pequeños y servimos sin afán: aquí la taza es la excusa para quedarse conversando.",
+ "dir": "Calle 12 # 4-30",
+ "hor": "Lunes a sábado, 8 a. m. a 7 p. m.",
+ "demo": 1,
+ "items": [
+  {
+   "id": "d0",
+   "n": "Latte de la casa",
+   "d": "Doble espresso con leche sedosa y un corazón dibujado al servir.",
+   "p": 9500,
+   "c": "#ff9eb5",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "arte"
+   ],
+   "cat": "caliente",
+   "v": "taza",
+   "capas": [
+    [
+     "espresso",
+     2
+    ],
+    [
+     "leche",
+     6
+    ],
+    [
+     "espuma",
+     1
+    ]
+   ],
+   "hist": "El que más se pide. Sacamos un espresso doble, texturizamos la leche hasta que queda como pintura y dibujamos el corazón frente a ti. Pídelo con leche de avena si prefieres.",
+   "ficha": {
+    "origen": "Huila, Colombia",
+    "variedad": "Caturra",
+    "proceso": "Lavado",
+    "altura": "1.750 msnm",
+    "metodo": "Espresso doble",
+    "notas": "Panela, cacao, mandarina",
+    "tueste": 3,
+    "cuerpo": 4,
+    "acidez": 2,
+    "dulzor": 4
+   }
+  },
+  {
+   "id": "d1",
+   "n": "Club sándwich",
+   "d": "Pollo, tocineta, huevo y vegetales.",
+   "p": 22000,
+   "c": "#e5301f",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "palillo"
+   ],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "salado",
+   "pan": "molde",
+   "rell": [
+    "lechuga",
+    "pollo",
+    "tocineta",
+    "tomate",
+    "huevo",
+    "queso"
+   ],
+   "hist": "Pan tostado por los dos lados, pollo a la plancha, tocineta crujiente y un huevo de yema blanda. Se sirve abierto si vas a compartir."
+  },
+  {
+   "id": "d2",
+   "n": "Matcha con fresa",
+   "d": "Fresa, leche y matcha en tres colores.",
+   "p": 14500,
+   "c": "#ff9eb5",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "fresa"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "fresa",
+     3
+    ],
+    [
+     "lechefria",
+     4
+    ],
+    [
+     "matcha",
+     3
+    ]
+   ],
+   "hist": "Puré de fresa abajo, leche fría en el medio y matcha batido a mano encima. Mézclalo tú cuando ya le hayas tomado la foto."
+  },
+  {
+   "id": "d3",
+   "n": "Chemex para dos",
+   "d": "Filtrado limpio y aromático, para compartir.",
+   "p": 16000,
+   "c": "#ff9eb5",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [],
+   "cat": "caliente",
+   "v": "chemex",
+   "capas": [
+    [
+     "tinto",
+     6
+    ]
+   ],
+   "hist": "Un filtrado limpio, para servir de a poco. Va muy bien con el cheesecake.",
+   "ficha": {
+    "origen": "Nariño, Colombia",
+    "variedad": "Castillo",
+    "proceso": "Honey",
+    "altura": "1.950 msnm",
+    "metodo": "Chemex, 4 minutos",
+    "notas": "Durazno, miel, jazmín",
+    "tueste": 2,
+    "cuerpo": 2,
+    "acidez": 4,
+    "dulzor": 4
+   }
+  },
+  {
+   "id": "d4",
+   "n": "Dona glaseada",
+   "d": "Glaseado de fresa y chispas.",
+   "p": 7500,
+   "c": "#7ad7e8",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "chispas"
+   ],
+   "base": "dona",
+   "salsa": "#ff7eb0",
+   "cat": "dulce"
+  },
+  {
+   "id": "d5",
+   "n": "Cold brew de naranja",
+   "d": "Cítrico, para media mañana.",
+   "p": 13500,
+   "c": "#3d6ae8",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "naranja"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "naranja",
+     4
+    ],
+    [
+     "coldbrew",
+     5
+    ]
+   ],
+   "hist": "Dejamos el café en agua fría durante 18 horas y lo servimos sobre jugo de naranja recién exprimido.",
+   "ficha": {
+    "origen": "Huila, Colombia",
+    "variedad": "Caturra",
+    "proceso": "Lavado",
+    "altura": "1.750 msnm",
+    "metodo": "Inmersión en frío, 18 horas",
+    "notas": "Chocolate, cáscara de naranja",
+    "tueste": 4,
+    "cuerpo": 4,
+    "acidez": 2,
+    "dulzor": 3
+   }
+  },
+  {
+   "id": "d6",
+   "n": "Croissant de almendra",
+   "d": "Con almendra tostada.",
+   "p": 9000,
+   "c": "#ff7d3b",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "almendra",
+    "azucar"
+   ],
+   "base": "croissant",
+   "salsa": "#fff4e2",
+   "cat": "dulce"
+  },
+  {
+   "id": "d7",
+   "n": "Chocolate de fogata",
+   "d": "Espeso y con malvaviscos.",
+   "p": 12000,
+   "c": "#e5301f",
+   "loza": "#ffd84d",
+   "tipo": "bebida",
+   "tops": [
+    "malvavisco",
+    "cacao"
+   ],
+   "cat": "caliente",
+   "v": "tarro",
+   "capas": [
+    [
+     "chocolate",
+     7
+    ],
+    [
+     "leche",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "d8",
+   "n": "Cheesecake de mora",
+   "d": "Horneado lento.",
+   "p": 14000,
+   "c": "#b9a6ff",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "bayas",
+    "menta"
+   ],
+   "base": "cheesecake",
+   "salsa": "#6d1d5c",
+   "cat": "dulce"
+  },
+  {
+   "id": "d9",
+   "n": "Pandebono",
+   "d": "Recién salido del horno.",
+   "p": 4500,
+   "c": "#e5301f",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "pandebono",
+   "salsa": "#fff4e2",
+   "cat": "salado"
+  },
+  {
+   "id": "d10",
+   "n": "Tinto corto",
+   "d": "Corto, intenso y con crema dorada.",
+   "p": 5000,
+   "c": "#ffb703",
+   "loza": "#e5301f",
+   "tipo": "bebida",
+   "tops": [],
+   "cat": "caliente",
+   "v": "tacita",
+   "capas": [
+    [
+     "espresso",
+     5
+    ]
+   ],
+   "ficha": {
+    "origen": "Huila, Colombia",
+    "variedad": "Caturra",
+    "proceso": "Lavado",
+    "altura": "1.750 msnm",
+    "metodo": "Espresso",
+    "notas": "Cacao, caramelo",
+    "tueste": 4,
+    "cuerpo": 5,
+    "acidez": 2,
+    "dulzor": 3
+   }
+  },
+  {
+   "id": "d11",
+   "n": "Pancakes de domingo",
+   "d": "Tres pisos con sirope y frutos rojos.",
+   "p": 17500,
+   "c": "#0a7a59",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "bayas"
+   ],
+   "base": "pancakes",
+   "salsa": "#c8741b",
+   "cat": "desayuno"
+  },
+  {
+   "id": "d12",
+   "n": "Tostada de aguacate",
+   "d": "Masa madre, aguacate y huevo.",
+   "p": 16500,
+   "c": "#ff9eb5",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "tostada",
+   "salsa": "#7da63a",
+   "cat": "desayuno"
+  },
+  {
+   "id": "d13",
+   "n": "Café vienés",
+   "d": "Café filtrado bajo una nube de crema.",
+   "p": 13000,
+   "c": "#8c1d40",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "crema",
+    "polvo"
+   ],
+   "cat": "caliente",
+   "v": "copa",
+   "capas": [
+    [
+     "tinto",
+     7
+    ]
+   ]
+  }
+ ]
+}

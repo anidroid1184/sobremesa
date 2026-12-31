@@ -55,7 +55,7 @@ export function crearEscena(lienzo) {
   // ----- carta -----
   const riel = new T.Group(); es.add(riel); riel.visible = false;
   const hechos = new Map(); let lista = [], pos = 0, meta = 0, vel = 0, actual = null, abierto = 0, abrir = 0, orb = 0, orbV = 0, alza = 0, arrastre = false;
-  const llave = it => { const { n, d, p, c, ...r } = it; return JSON.stringify(r); };
+  const llave = it => { const { n, d, p, c, hist, ficha, ...r } = it; return JSON.stringify(r); };
   function modelo(it, listo) {
     let m = hechos.get(it.id); const k = llave(it);
     if (m?.k === k) return m;
@@ -87,7 +87,7 @@ export function crearEscena(lienzo) {
 
   // ----- cámara -----
   const C = { p: 1.05, d: 10, y: .5, sx: 0, sy: 0 }, v3 = new T.Vector3(); let zam = 0, pegar = true, t0 = performance.now(), reloj = 0;
-  const angulo = { portada: 1.02, carta: .36, editor: .4, mesa: .78 };
+  const angulo = { portada: 1.02, carta: .36, editor: .4, panel: .4, mesa: .78 };
   function encuadre(dt) {
     const r = hueco?.getBoundingClientRect(); if (!r || r.width < 10 || r.height < 10) return;
     let w, h, y, p = angulo[modo], f = tan(cam.fov * PI / 360);
@@ -104,11 +104,11 @@ export function crearEscena(lienzo) {
 
   let idx = 0, alCambiar = () => {}, alCuadro = () => {};
   function cuadro(t) {
-    requestAnimationFrame(cuadro); let dt = min(.05, (t - t0) / 1000); t0 = t; if (document.hidden || dt <= 0) return; reloj += dt;
+    requestAnimationFrame(cuadro); let dt = min(.05, (t - t0) / 1000); t0 = t; if (document.hidden || dt <= 0) return; reloj += dt; if (modo === 'panel') return;
     lento = suave(lento, dt, 1.2, dt); if (reloj > 3 && lento > .03 && calidad > .5) { calidad -= .17; lento = .016; medir(); } // baja la resolución si el equipo no da
     for (const a of [...tw]) { a.t += dt; if (a.t < 0) continue; const k = min(1, a.t / a.s); a.fn(k >= 1 ? 1 : a.ease(k)); if (k >= 1) { tw.delete(a); a.ok(); } }
     const enCarta = modo === 'carta' || modo === 'editor';
-    portada.visible = modo === 'portada'; riel.visible = enCarta; mesa.visible = modo === 'mesa'; adornos.visible = modo === 'carta'; piso.visible = modo !== 'mesa';
+    portada.visible = modo === 'portada'; riel.visible = enCarta && lista.length > 0; mesa.visible = modo === 'mesa'; adornos.visible = modo === 'carta'; piso.visible = modo !== 'mesa';
     if (modo === 'portada') flu.paso(dt);
     if (enCarta && lista.length) {
       if (!arrastre) { vel += ((meta - pos) * 95 - vel * 15) * dt; pos += vel * dt; if (calma.matches) { pos = meta; vel = 0; } }
@@ -132,7 +132,8 @@ export function crearEscena(lienzo) {
   return {
     empezar() { requestAnimationFrame(cuadro); }, pintarPortada, ponerMesa, flu,
     modo(m, h) { if (modo === 'portada' && m !== 'portada' || modo === 'mesa' || m === 'mesa' || m === 'portada') pegar = true; if (m !== modo) { chorro.visible = false; } modo = m; hueco = h; if (m !== 'carta') { abierto = 0; if (m !== 'editor') abrir = 0; } },
-    lista(l, i) { lista = l; meta = pos = i; vel = 0; actual = null; const ids = new Set(l.map(x => x.id)); return ids; },
+    lista(l, i) { lista = l; meta = pos = i; vel = 0; actual = null;  },
+    vaciar() { hechos.forEach(m => botar(m.g)); hechos.clear(); actual = null; lista = []; },
     olvidar(id) { const m = hechos.get(id); if (m) { botar(m.g); hechos.delete(id); actual = null; } },
     ir(i) { meta = T.MathUtils.clamp(i, 0, lista.length - 1); }, get i() { return round(meta); }, get actual() { return idx; },
     abrir(v) { abierto = v ? 1 : 0; orbV = v && !calma.matches ? 1.4 : 0; }, get abierto() { return !!abierto; }, get apertura() { return abrir; },
@@ -141,7 +142,7 @@ export function crearEscena(lienzo) {
     soltar(v) { arrastre = false; if (modo !== 'carta') return; if (abierto) { orbV = v * 4; return; } vel = -v * 1.2; meta = T.MathUtils.clamp(round(pos - T.MathUtils.clamp(v * .35, -.62, .62)), 0, lista.length - 1); },
     tocar(x, y) { pt.set(x / W * 2 - 1, 1 - y / H * 2); rayo.setFromCamera(pt, cam); const h = rayo.intersectObject(sup)[0]; return h?.uv; },
     etiquetas() { if (!actual) return []; return actual.g.userData.P.filter(p => p.n).map(p => { v3.copy(p.mid); if (!p.liq) v3.x += p.o.position.x - p.x0; v3.y = (p.lo + p.hi) / 2 + p.off * abrir; const r = p.r * .9; v3.set(p.lado ? v3.x : 0, v3.y, 0); const a = v3.clone().project(cam), b = v3.clone().add(new T.Vector3(r, 0, 0)).project(cam); return { n: p.n, d: p.d, lado: p.lado, x: (a.x + 1) * W / 2, y: (1 - a.y) * H / 2, r: (b.x - a.x) * W / 2 }; }); },
-    zambullir: () => { flu.giro = 60; return animar(1.25, v => zam = v, t => t * t * (3 - 2 * t)).then(() => { flu.giro = 0; }); }, emerger() { zam = 0; pegar = true; },
+    zambullir: () => { flu.giro = 60; return animar(1.25, v => zam = v, t => t * t * (3 - 2 * t)).then(() => { flu.giro = 0; }); }, emerger() { flu.reiniciar(); zam = 0; pegar = true; },
     set alCambiar(f) { alCambiar = f; }, set alCuadro(f) { alCuadro = f; }, _g: () => ({ gl, es, cam, tw })
   };
 }

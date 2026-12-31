@@ -1,0 +1,333 @@
+{
+ "slug": "nube-fria",
+ "local": "Nube Fría",
+ "lema": "Barra de cold brew y cosas con hielo",
+ "moneda": "$",
+ "fondo": "#3d6ae8",
+ "loza": "#ffd84d",
+ "letra": "moderna",
+ "hist": "Todo lo que servimos pasó horas en frío. Empezamos con una sola jarra de cold brew y hoy la barra tiene nueve.",
+ "hor": "Todos los días, 10 a. m. a 9 p. m.",
+ "demo": 1,
+ "items": [
+  {
+   "id": "d14",
+   "n": "Cold brew nitro",
+   "d": "Con nitrógeno: cremoso, sin leche.",
+   "p": 14000,
+   "c": "#7ad7e8",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "nitro",
+     7
+    ],
+    [
+     "espumafria",
+     1.5
+    ]
+   ],
+   "hist": "Infundimos el cold brew con nitrógeno. Cae como una cascada y forma una espuma cremosa sin una gota de leche.",
+   "ficha": {
+    "origen": "Tolima, Colombia",
+    "variedad": "Caturra",
+    "proceso": "Natural",
+    "metodo": "Inmersión en frío y nitrógeno",
+    "notas": "Vino tinto, cacao, ciruela",
+    "tueste": 4,
+    "cuerpo": 5,
+    "acidez": 1,
+    "dulzor": 4
+   }
+  },
+  {
+   "id": "d15",
+   "n": "Cold brew",
+   "d": "Extraído en frío durante horas. Suave y sin acidez.",
+   "p": 11000,
+   "c": "#3d6ae8",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo"
+   ],
+   "cat": "frio",
+   "v": "rocas",
+   "capas": [
+    [
+     "coldbrew",
+     7
+    ]
+   ],
+   "ficha": {
+    "origen": "Tolima, Colombia",
+    "proceso": "Lavado",
+    "metodo": "Inmersión en frío, 16 horas",
+    "notas": "Chocolate, nuez",
+    "tueste": 4,
+    "cuerpo": 4,
+    "acidez": 1,
+    "dulzor": 3
+   }
+  },
+  {
+   "id": "d16",
+   "n": "Cold brew con espuma fría",
+   "d": "Coronado con espuma fría dulce.",
+   "p": 15000,
+   "c": "#b9a6ff",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "cacao"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "coldbrew",
+     7
+    ],
+    [
+     "espumafria",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "d17",
+   "n": "Cold brew tónico",
+   "d": "Burbujas, limón y café frío.",
+   "p": 14500,
+   "c": "#c9e265",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "limon"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "tonica",
+     5
+    ],
+    [
+     "coldbrew",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "d18",
+   "n": "Taro con perlas",
+   "d": "Morado, cremoso y con perlas.",
+   "p": 16000,
+   "c": "#ffd84d",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "boba",
+    "hielo",
+    "pitillo"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "tepapa",
+     5
+    ],
+    [
+     "lechefria",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "d19",
+   "n": "Matcha frío",
+   "d": "En capas, sobre leche de avena.",
+   "p": 14500,
+   "c": "#ffd84d",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "pitillo"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "avena",
+     5
+    ],
+    [
+     "matcha",
+     4
+    ]
+   ]
+  },
+  {
+   "id": "d20",
+   "n": "Soda de maracuyá",
+   "d": "Pulpa natural con burbujas.",
+   "p": 11000,
+   "c": "#7b35d9",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "menta",
+    "pitillo"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "maracuya",
+     4
+    ],
+    [
+     "soda",
+     5
+    ]
+   ]
+  },
+  {
+   "id": "d21",
+   "n": "Espresso martini",
+   "d": "Espresso, licor de café y vodka.",
+   "p": 28000,
+   "c": "#3b1a14",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "granos"
+   ],
+   "cat": "frio",
+   "v": "coctel",
+   "capas": [
+    [
+     "licorcafe",
+     3
+    ],
+    [
+     "vodka",
+     1
+    ],
+    [
+     "nitro",
+     4
+    ],
+    [
+     "espuma",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "d22",
+   "n": "Cold brew en botella",
+   "d": "Para llevar a casa.",
+   "p": 19000,
+   "c": "#ffb703",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [],
+   "cat": "frio",
+   "v": "botella",
+   "capas": [
+    [
+     "coldbrew",
+     8
+    ]
+   ],
+   "hist": "Medio día de reposo y directo a la botella. Dura una semana en la nevera."
+  },
+  {
+   "id": "d23",
+   "n": "Affogato",
+   "d": "Helado de vainilla ahogado en espresso.",
+   "p": 15000,
+   "c": "#8c1d40",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "gotas",
+    "barquillo"
+   ],
+   "cat": "frio",
+   "v": "rocas",
+   "capas": [
+    [
+     "espresso",
+     3
+    ],
+    [
+     "helado",
+     5
+    ]
+   ]
+  },
+  {
+   "id": "d24",
+   "n": "Limonada de coco",
+   "d": "Cremosa, ácida y bien fría.",
+   "p": 13000,
+   "c": "#7ad7e8",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "coco",
+    "limon"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "limonada",
+     2
+    ],
+    [
+     "coco",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "d25",
+   "n": "Galleta de chocolate",
+   "d": "Crujiente afuera, suave adentro.",
+   "p": 7000,
+   "c": "#8ec5ff",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "galleta",
+   "salsa": "#4b2012",
+   "cat": "dulce"
+  },
+  {
+   "id": "d26",
+   "n": "Macarons",
+   "d": "Cuatro, de tres sabores.",
+   "p": 16000,
+   "c": "#c9e265",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "macarons",
+   "salsa": "#ff7eb0",
+   "cat": "dulce"
+  }
+ ]
+}

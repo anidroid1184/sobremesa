@@ -1,24 +1,35 @@
 # Sobremesa
 
-Creador de menús interactivos en 3D para cafés.
+Menús interactivos en 3D para cafés, con un panel para administrar varias tiendas.
 
-- **Portada**: un latte que se revuelve con el dedo (simulación de fluidos en la GPU).
-- **Carta**: cada bebida se sirve capa por capa y cada plato se arma solo. "Ver por dentro" separa los ingredientes.
-- **Mesa**: lo que eliges aparece servido en una mesa 3D, con el total.
-- **Editor**: ingredientes, cantidades, vajilla, toques y colores, con vista en vivo. El menú se guarda en el navegador y se comparte completo dentro de un enlace.
+**En línea:** https://anidroid1184.github.io/sobremesa/
 
-Todos los modelos 3D se generan con código en `js/modelos.js`. JavaScript puro y three.js, sin compilación.
+- **Carta:** cada bebida se sirve capa por capa y cada plato se arma solo. "Por dentro" separa los ingredientes y "Descripción" cuenta el origen, las notas de cata y la receta.
+- **Mis cafés:** cada tienda tiene su carta, sus colores, su letra y su enlace.
+- **Catálogo:** más de 80 recetas listas (cold brew, matcha, sándwiches, desayunos, dulces) que se editan con libertad.
+- **Compartir:** enlace corto y afiche con código QR para las mesas.
 
-## Abrirlo
+## Publicar un café
 
-    npx http-server .
+1. En el editor, abre **Compartir** y descarga el archivo del café.
+2. Súbelo a la carpeta [`tiendas/`](tiendas) de este repositorio.
+3. En uno o dos minutos queda en `https://anidroid1184.github.io/sobremesa/?cafe=nombre-del-cafe`.
+
+Para actualizarlo se sube el archivo de nuevo. El enlace y el QR no cambian.
+
+## Cómo está hecho
+
+JavaScript puro y three.js, sin compilación. Todos los modelos 3D se generan con código. Para abrirlo en tu equipo: `npx http-server .`
 
 | Archivo | Qué hace |
 | --- | --- |
-| `js/datos.js` | Ingredientes, menú de ejemplo, validación y enlace para compartir |
-| `js/modelos.js` | Vajilla, líquidos, platos y toques |
-| `js/fluido.js` | Simulación del latte |
+| `js/datos.js` | Ingredientes, validación, guardado y enlaces |
+| `js/plantillas.js` | Catálogo de recetas |
+| `js/modelos.js`, `js/cocina.js` | Vajilla, bebidas, platos y sándwiches en 3D |
+| `js/fluido.js` | Simulación del latte de la portada |
 | `js/escena.js` | Cámara, carrusel, animaciones y mesa |
-| `js/app.js` | Interfaz y editor |
+| `js/fotos.js` | Fotos de producto a partir de los modelos |
+| `js/app.js` | La carta que ve el cliente |
+| `js/panel.js` | Mis cafés, editor, catálogo y publicación |
 
-Los platos y precios del menú de ejemplo son inventados.
+Los cafés de ejemplo y sus precios son inventados.

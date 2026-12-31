@@ -1,0 +1,323 @@
+{
+ "slug": "miga-y-grano",
+ "local": "Miga y Grano",
+ "lema": "Pan de la mañana, café de todo el día",
+ "moneda": "$",
+ "fondo": "#0a7a59",
+ "loza": "#ffd84d",
+ "letra": "clasica",
+ "hist": "Panadería primero, café después. El horno prende a las cuatro de la mañana y el pan se acaba cuando se acaba.",
+ "dir": "Carrera 9 # 58-11",
+ "hor": "Martes a domingo, 7 a. m. a 4 p. m.",
+ "demo": 1,
+ "items": [
+  {
+   "id": "d27",
+   "n": "Hamburguesa de la casa",
+   "d": "Carne jugosa, queso y cebolla morada.",
+   "p": 29000,
+   "c": "#3d6ae8",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "salado",
+   "pan": "brioche",
+   "rell": [
+    "lechuga",
+    "tomate",
+    "carne",
+    "queso",
+    "cebolla"
+   ],
+   "hist": "Brioche horneado hoy, carne sellada en plancha, queso que se derrite y cebolla morada en aros."
+  },
+  {
+   "id": "d28",
+   "n": "Capuchino",
+   "d": "Partes iguales de espresso, leche y espuma.",
+   "p": 8500,
+   "c": "#e5301f",
+   "loza": "#ffd84d",
+   "tipo": "bebida",
+   "tops": [
+    "arte",
+    "polvo"
+   ],
+   "cat": "caliente",
+   "v": "taza",
+   "capas": [
+    [
+     "espresso",
+     3
+    ],
+    [
+     "leche",
+     3
+    ],
+    [
+     "espuma",
+     3
+    ]
+   ],
+   "ficha": {
+    "origen": "Quindío, Colombia",
+    "proceso": "Lavado",
+    "notas": "Avellana, caramelo",
+    "tueste": 3,
+    "cuerpo": 4,
+    "acidez": 2,
+    "dulzor": 4
+   }
+  },
+  {
+   "id": "d29",
+   "n": "Bagel de salmón",
+   "d": "Salmón ahumado y queso crema.",
+   "p": 27000,
+   "c": "#8ec5ff",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "salado",
+   "pan": "bagel",
+   "rell": [
+    "quesocrema",
+    "pepino",
+    "salmon",
+    "cebolla"
+   ],
+   "hist": "Queso crema batido, pepino, salmón ahumado y cebolla morada sobre un bagel con ajonjolí."
+  },
+  {
+   "id": "d30",
+   "n": "Arepa de pollo y aguacate",
+   "d": "Arepa rellena, dorada en plancha.",
+   "p": 18000,
+   "c": "#ffb703",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "salado",
+   "pan": "arepa",
+   "rell": [
+    "pollo",
+    "aguacate",
+    "queso"
+   ]
+  },
+  {
+   "id": "d31",
+   "n": "Caprese",
+   "d": "Mozzarella, tomate y pesto en ciabatta.",
+   "p": 21000,
+   "c": "#0a7a59",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "salado",
+   "pan": "ciabatta",
+   "rell": [
+    "pesto",
+    "mozzarella",
+    "tomate",
+    "lechuga"
+   ]
+  },
+  {
+   "id": "d32",
+   "n": "Vegetariano",
+   "d": "Todo verde y fresco.",
+   "p": 19500,
+   "c": "#b9a6ff",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "salado",
+   "pan": "ciabatta",
+   "rell": [
+    "quesocrema",
+    "lechuga",
+    "pepino",
+    "tomate",
+    "aguacate",
+    "cebolla"
+   ]
+  },
+  {
+   "id": "d33",
+   "n": "Brioche de huevo",
+   "d": "Suave, tibio y con yema blanda.",
+   "p": 17000,
+   "c": "#ff9eb5",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "sandwich",
+   "salsa": "#ff7eb0",
+   "cat": "desayuno",
+   "pan": "brioche",
+   "rell": [
+    "queso",
+    "huevo",
+    "tocineta"
+   ]
+  },
+  {
+   "id": "d34",
+   "n": "Rollo de canela",
+   "d": "Con glaseado tibio.",
+   "p": 9500,
+   "c": "#8c1d40",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "rollo",
+   "salsa": "#fff4e2",
+   "cat": "dulce"
+  },
+  {
+   "id": "d35",
+   "n": "Torta red velvet",
+   "d": "Tres pisos con crema de queso.",
+   "p": 14000,
+   "c": "#7ad7e8",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "bayas"
+   ],
+   "base": "torta",
+   "salsa": "#b3122b",
+   "cat": "dulce"
+  },
+  {
+   "id": "d36",
+   "n": "Bowl de açaí",
+   "d": "Açaí con granola, banano y frutos rojos.",
+   "p": 21000,
+   "c": "#ffd84d",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "bayas",
+    "coco"
+   ],
+   "base": "bowl",
+   "salsa": "#6d1d5c",
+   "cat": "desayuno"
+  },
+  {
+   "id": "d37",
+   "n": "Muffin de arándanos",
+   "d": "Con fruta fresca.",
+   "p": 8000,
+   "c": "#b9a6ff",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [
+    "bayas",
+    "azucar"
+   ],
+   "base": "muffin",
+   "salsa": "#f0d9a0",
+   "cat": "dulce"
+  },
+  {
+   "id": "d38",
+   "n": "Brownie",
+   "d": "Denso, con salsa blanca.",
+   "p": 8500,
+   "c": "#ffd84d",
+   "loza": "#ffffff",
+   "tipo": "plato",
+   "tops": [],
+   "base": "brownie",
+   "salsa": "#fff4e2",
+   "cat": "dulce"
+  },
+  {
+   "id": "d39",
+   "n": "Latte frío",
+   "d": "Espresso que cae sobre leche fría.",
+   "p": 11000,
+   "c": "#8ec5ff",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "hielo",
+    "pitillo"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "lechefria",
+     6
+    ],
+    [
+     "espresso",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "d40",
+   "n": "Jugo de naranja",
+   "d": "Exprimido al momento.",
+   "p": 9000,
+   "c": "#3d6ae8",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [
+    "naranja"
+   ],
+   "cat": "frio",
+   "v": "vaso",
+   "capas": [
+    [
+     "naranja",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "d41",
+   "n": "Filtrado V60",
+   "d": "Taza limpia que deja ver el origen del grano.",
+   "p": 12000,
+   "c": "#8ec5ff",
+   "loza": "#ffffff",
+   "tipo": "bebida",
+   "tops": [],
+   "cat": "caliente",
+   "v": "tarro",
+   "capas": [
+    [
+     "tinto",
+     7
+    ]
+   ],
+   "ficha": {
+    "origen": "Sierra Nevada, Colombia",
+    "proceso": "Lavado",
+    "altura": "1.500 msnm",
+    "metodo": "V60, 3 minutos",
+    "notas": "Panela, nuez, limón",
+    "tueste": 2,
+    "cuerpo": 3,
+    "acidez": 4,
+    "dulzor": 3
+   }
+  }
+ ]
+}
