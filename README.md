@@ -4,6 +4,12 @@ Menús interactivos en 3D para cafés, con un panel para administrar varias tien
 
 **Ábrela aquí:** https://anidroid1184.github.io/sobremesa/
 
+![Carta de Nube Fría, uno de los cafés de ejemplo](docs/captura.jpg)
+
+## Por qué existe
+
+La carta de un café casi siempre es un PDF o una lista. Sobremesa la convierte en algo que da gusto recorrer: el cliente ve cada bebida y cada plato armarse en 3D antes de pedir. Quien administra varios cafés crea la carta de cada uno desde un solo panel.
+
 ## Qué hace
 
 - **Carta:** cada bebida se sirve capa por capa y cada plato se arma solo. "Por dentro" separa los ingredientes y "Descripción" cuenta el origen, las notas de cata y la receta.
@@ -15,7 +21,7 @@ Menús interactivos en 3D para cafés, con un panel para administrar varias tien
 
 ## Cómo está hecho
 
-JavaScript puro y three.js, sin compilación. Todos los modelos 3D se generan con código. Para abrirlo en tu equipo: `npx http-server .`
+JavaScript puro y three.js, sin compilación. Todos los modelos 3D se generan con código.
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -29,11 +35,33 @@ JavaScript puro y three.js, sin compilación. Todos los modelos 3D se generan co
 | `js/caja.js` | Mesas, cobro, ventas e inventario |
 | `js/panel.js` | Mis cafés, editor, catálogo y publicación |
 
+## Instalar y ejecutar
+
+Necesitas [Git](https://git-scm.com) y [Node.js](https://nodejs.org) para el servidor local. No hay dependencias que instalar ni compilación.
+
+```sh
+git clone https://github.com/anidroid1184/sobremesa.git
+cd sobremesa
+npx http-server . -c-1
+```
+
+Abre http://localhost:8080. Si no tienes Node, `python3 -m http.server 8080` hace lo mismo.
+
+Hay que abrirla con un servidor: con doble clic en `index.html` el navegador bloquea los módulos. Sin nada más en la dirección se abre el panel; con `?cafe=nube-fria` se abre la carta de ese café, como la ve un cliente.
+
+## Haz tu propia versión
+
+1. Haz un fork de este repositorio en GitHub.
+2. En tu copia, abre **Settings > Pages**, elige **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`, y guarda.
+3. En uno o dos minutos queda en `https://tu-usuario.github.io/sobremesa/`. Desde ahí, cada push a `main` la actualiza.
+
+Los cafés publicados son los archivos de `tiendas/`, y las recetas del catálogo están en `js/plantillas.js`.
+
 ## Publicar un café
 
 1. En el editor, abre **Compartir** y descarga el archivo del café.
-2. Súbelo a la carpeta [`tiendas/`](tiendas) de este repositorio.
-3. En uno o dos minutos queda en `https://anidroid1184.github.io/sobremesa/?cafe=nombre-del-cafe`.
+2. Súbelo a la carpeta [`tiendas/`](tiendas) del repositorio.
+3. En uno o dos minutos queda en `https://anidroid1184.github.io/sobremesa/?cafe=nombre-del-cafe`, o en la dirección de tu copia.
 
 Para actualizarlo se sube el archivo de nuevo. El enlace y el QR no cambian.
 
@@ -42,3 +70,9 @@ Para actualizarlo se sube el archivo de nuevo. El enlace y el QR no cambian.
 Por ahora todo es frontend. Los cafés, las ventas y el inventario se guardan en el navegador donde se trabaja, y "Descargar copia" los respalda. No hay inicio de sesión ni sincronización entre equipos. En `js/caja.js`, las funciones `lee()` y `graba()` son los puntos por donde se conectaría un servidor. El recibo es interno, no una factura electrónica.
 
 Los cafés de ejemplo y sus precios son inventados.
+
+## Planes a futuro
+
+- [ ] Seguir mejorando el diseño de la carta y del panel.
+- [ ] Un servidor que guarde los cafés, las ventas y el inventario.
+- [ ] Inicio de sesión y sincronización entre equipos.
