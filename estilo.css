@@ -59,7 +59,7 @@ body.abierto #titulo{opacity:0;transition:opacity .25s}body.abierto #carta .text
 #hilos path{fill:none;stroke:var(--t);stroke-width:1.5}#hilos circle{fill:var(--t)}
 @media(min-width:760px){
  #cats{order:0;width:auto;margin:0;padding:0}.marca{font-size:28px;max-width:22vw}
- #titulo{top:84px}#carta footer{grid-template-columns:minmax(0,34ch) auto;justify-content:space-between;align-items:end}
+ #titulo{top:84px}#carta footer{grid-template-columns:minmax(0,34ch) auto;justify-content:space-between;align-items:end}body.abierto .acc{grid-column:1/-1}
  #desc{font-size:18px}.acc{display:flex}#precio{font-size:44px;margin-right:12px}#carta{padding:18px 32px 28px}#antes{left:0}#despues{right:0}#marcas b{font-size:19px}#marcas p{font-size:15px}
 }
 @media(max-height:640px) and (min-width:760px){#titulo{top:66px}#carta{padding-block:10px 14px}}

@@ -19,6 +19,25 @@ La carta de un café casi siempre es un PDF o una lista. Sobremesa la convierte 
 - **Catálogo:** más de 80 recetas listas (cold brew, matcha, sándwiches, desayunos, dulces) que se editan con libertad.
 - **Compartir:** enlace corto y afiche con código QR para las mesas.
 
+## Recorrido
+
+Lo que ve el cliente y lo que ve quien administra:
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/carta.jpg" alt="La carta: cuadrícula con categorías y buscador"><br><b>La carta</b><br>Cuadrícula con categorías y buscador.</td>
+<td width="50%" valign="top"><img src="docs/plato.jpg" alt="Un plato: se abre en 3D, con su precio y su descripción"><br><b>Un plato</b><br>Se abre en 3D, con su precio y su descripción.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/dentro.jpg" alt="Por dentro: el plato se separa para mostrar sus ingredientes"><br><b>Por dentro</b><br>El plato se separa para mostrar sus ingredientes.</td>
+<td width="50%" valign="top"><img src="docs/panel.jpg" alt="Mis cafés: todas las tiendas en un solo lugar"><br><b>Mis cafés</b><br>Todas las tiendas en un solo lugar.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/editor.jpg" alt="Editor: productos, precios, colores y enlace para compartir"><br><b>Editor</b><br>Productos, precios, colores y enlace para compartir.</td>
+<td width="50%" valign="top"><img src="docs/caja.jpg" alt="Caja: mesas abiertas, reservadas y cuánto lleva cada una"><br><b>Caja</b><br>Mesas abiertas, reservadas y cuánto lleva cada una.</td>
+</tr>
+</table>
+
 ## Cómo está hecho
 
 JavaScript puro y three.js, sin compilación. Todos los modelos 3D se generan con código.
