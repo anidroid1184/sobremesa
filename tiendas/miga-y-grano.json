@@ -31,7 +31,17 @@
     "queso",
     "cebolla"
    ],
-   "hist": "Brioche horneado hoy, carne sellada en plancha, queso que se derrite y cebolla morada en aros."
+   "hist": "Brioche horneado hoy, carne sellada en plancha, queso que se derrite y cebolla morada en aros.",
+   "m": "rayos",
+   "et": [
+    "reco"
+   ],
+   "ficha": {
+    "porcion": "1 persona, 380 g",
+    "tiempo": "15 minutos",
+    "acompana": "Jugo de naranja",
+    "cambios": "Término de la carne, sin cebolla"
+   }
   },
   {
    "id": "d28",
@@ -90,7 +100,13 @@
     "salmon",
     "cebolla"
    ],
-   "hist": "Queso crema batido, pepino, salmón ahumado y cebolla morada sobre un bagel con ajonjolí."
+   "hist": "Queso crema batido, pepino, salmón ahumado y cebolla morada sobre un bagel con ajonjolí.",
+   "m": "rayas",
+   "ficha": {
+    "porcion": "1 persona",
+    "tiempo": "7 minutos",
+    "acompana": "Filtrado V60"
+   }
   },
   {
    "id": "d30",
@@ -151,6 +167,10 @@
     "tomate",
     "aguacate",
     "cebolla"
+   ],
+   "m": "puntos",
+   "et": [
+    "vegetariano"
    ]
   },
   {
@@ -214,7 +234,11 @@
    ],
    "base": "bowl",
    "salsa": "#6d1d5c",
-   "cat": "desayuno"
+   "cat": "desayuno",
+   "m": "terrazo",
+   "et": [
+    "reco"
+   ]
   },
   {
    "id": "d37",

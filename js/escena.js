@@ -54,14 +54,14 @@ export function crearEscena(lienzo) {
 
   // ----- carta -----
   const riel = new T.Group(); es.add(riel); riel.visible = false;
-  const hechos = new Map(); let lista = [], pos = 0, meta = 0, vel = 0, actual = null, abierto = 0, abrir = 0, orb = 0, orbV = 0, alza = 0, arrastre = false;
-  const llave = it => { const { n, d, p, c, hist, ficha, ...r } = it; return JSON.stringify(r); };
+  const hechos = new Map(); let hecho = null, lista = [], pos = 0, meta = 0, vel = 0, actual = null, abierto = 0, abrir = 0, orb = 0, orbV = 0, alza = 0, arrastre = false;
+  const llave = it => { const { n, d, p, c, hist, ficha, m: motivo, et, ...r } = it; return JSON.stringify(r); };
   function modelo(it, listo) {
     let m = hechos.get(it.id); const k = llave(it);
     if (m?.k === k) return m;
     const sv = m ? m.servido : false; if (m) botar(m.g);
     m = { g: construir(it), k, servido: sv, turno: (m?.turno || 0) + 1 };
-    if (!sv && !listo && !calma.matches) m.g.userData.P.forEach((p, i) => p.p = i ? 0 : 1); else m.servido = true;
+    if (!sv && !listo && it.id !== hecho && !calma.matches) m.g.userData.P.forEach((p, i) => p.p = i ? 0 : 1); else m.servido = true;
     riel.add(m.g); hechos.set(it.id, m); return m;
   }
   async function servir(m) {
@@ -87,7 +87,7 @@ export function crearEscena(lienzo) {
 
   // ----- cámara -----
   const C = { p: 1.05, d: 10, y: .5, sx: 0, sy: 0 }, v3 = new T.Vector3(); let zam = 0, pegar = true, t0 = performance.now(), reloj = 0;
-  const angulo = { portada: 1.02, carta: .36, editor: .4, panel: .4, mesa: .78 };
+  const angulo = { portada: 1.02, carta: .36, editor: .4, panel: .4, rejilla: .36, caja: .4, mesa: .78 };
   function encuadre(dt) {
     const r = hueco?.getBoundingClientRect(); if (!r || r.width < 10 || r.height < 10) return;
     let w, h, y, p = angulo[modo], f = tan(cam.fov * PI / 360);
@@ -104,7 +104,7 @@ export function crearEscena(lienzo) {
 
   let idx = 0, alCambiar = () => {}, alCuadro = () => {};
   function cuadro(t) {
-    requestAnimationFrame(cuadro); let dt = min(.05, (t - t0) / 1000); t0 = t; if (document.hidden || dt <= 0) return; reloj += dt; if (modo === 'panel') return;
+    requestAnimationFrame(cuadro); let dt = min(.05, (t - t0) / 1000); t0 = t; if (document.hidden || dt <= 0) return; reloj += dt; if (modo === 'panel' || modo === 'rejilla' || modo === 'caja') return;
     lento = suave(lento, dt, 1.2, dt); if (reloj > 3 && lento > .03 && calidad > .5) { calidad -= .17; lento = .016; medir(); } // baja la resolución si el equipo no da
     for (const a of [...tw]) { a.t += dt; if (a.t < 0) continue; const k = min(1, a.t / a.s); a.fn(k >= 1 ? 1 : a.ease(k)); if (k >= 1) { tw.delete(a); a.ok(); } }
     const enCarta = modo === 'carta' || modo === 'editor';
@@ -132,12 +132,13 @@ export function crearEscena(lienzo) {
   return {
     empezar() { requestAnimationFrame(cuadro); }, pintarPortada, ponerMesa, flu,
     modo(m, h) { if (modo === 'portada' && m !== 'portada' || modo === 'mesa' || m === 'mesa' || m === 'portada') pegar = true; if (m !== modo) { chorro.visible = false; } modo = m; hueco = h; if (m !== 'carta') { abierto = 0; if (m !== 'editor') abrir = 0; } },
+    listo(id) { hecho = id; const m = hechos.get(id); if (m) { m.turno++; m.servido = true; m.g.userData.P.forEach(p => p.p = 1); } },
     lista(l, i) { lista = l; meta = pos = i; vel = 0; actual = null;  },
     vaciar() { hechos.forEach(m => botar(m.g)); hechos.clear(); actual = null; lista = []; },
     olvidar(id) { const m = hechos.get(id); if (m) { botar(m.g); hechos.delete(id); actual = null; } },
     ir(i) { meta = T.MathUtils.clamp(i, 0, lista.length - 1); }, get i() { return round(meta); }, get actual() { return idx; },
     abrir(v) { abierto = v ? 1 : 0; orbV = v && !calma.matches ? 1.4 : 0; }, get abierto() { return !!abierto; }, get apertura() { return abrir; },
-    saltar() { animar(.6, v => alza = sin(v * PI) * .9); orbV = calma.matches ? 0 : 9; },
+    saltar(a = .9) { animar(.6, v => alza = sin(v * PI) * a); orbV = calma.matches ? 0 : 9; },
     arrastrar(dx, w) { arrastre = true; if (modo === 'mesa') giroTaza += dx / w * 3; else if (abierto || modo === 'editor') { orb += dx / w * 5; orbV = 0; } else pos = T.MathUtils.clamp(pos - dx / w * 1.15, -.35, lista.length - .65); },
     soltar(v) { arrastre = false; if (modo !== 'carta') return; if (abierto) { orbV = v * 4; return; } vel = -v * 1.2; meta = T.MathUtils.clamp(round(pos - T.MathUtils.clamp(v * .35, -.62, .62)), 0, lista.length - 1); },
     tocar(x, y) { pt.set(x / W * 2 - 1, 1 - y / H * 2); rayo.setFromCamera(pt, cam); const h = rayo.intersectObject(sup)[0]; return h?.uv; },

@@ -124,6 +124,9 @@ export const RELLENOS = {
 export const LETRAS = { gordita: { n: 'Gordita', f: '"Bagel Fat One"' }, clasica: { n: 'Clásica', f: '"Abril Fatface"' }, moderna: { n: 'Moderna', f: 'Unbounded', w: 800 }, amable: { n: 'Amable', f: 'Grandstander', w: 800 } };
 export const TUESTES = ['', 'Claro', 'Medio claro', 'Medio', 'Medio oscuro', 'Oscuro'];
 export const FICHA = { origen: ['Origen', 'Huila, Colombia'], finca: ['Finca o productor', ''], variedad: ['Variedad', 'Caturra, Geisha…'], proceso: ['Proceso', 'Lavado, natural, honey…'], altura: ['Altura', '1.750 msnm'], metodo: ['Preparación', 'V60, espresso, inmersión…'] };
+export const DETALLES = { porcion: ['Porción', '1 persona, 280 g'], tiempo: ['Tiempo de preparación', '10 minutos'], acompana: ['Va bien con', 'Un capuchino'], cambios: ['Se puede cambiar', 'Sin cebolla, pan sin gluten'] };
+export const ETIQUETAS = { reco: 'Recomendado', nuevo: 'Nuevo', vegano: 'Vegano', vegetariano: 'Vegetariano', singluten: 'Sin gluten', picante: 'Picante', descafeinado: 'Descafeinado' };
+export const MOTIVOS = { liso: 'Liso', rayos: 'Rayos', puntos: 'Puntos', cuadros: 'Mantel', rayas: 'Rayas', ondas: 'Ondas', terrazo: 'Confeti' };
 export const FONDOS = ['#ff9eb5','#e5301f','#ff7d3b','#ffb703','#ffd84d','#c9e265','#0a7a59','#7ad7e8','#8ec5ff','#3d6ae8','#b9a6ff','#7b35d9','#8c1d40','#3b1a14','#f7f7f5'];
 export const LOZAS = ['#ffffff','#e5301f','#ffd84d','#3d6ae8','#0a7a59','#ff9eb5','#2b1210'];
 export const SALSAS = ['#d3164a','#6d1d5c','#ff7eb0','#4b2012','#c8741b','#ffd84d','#7da63a','#fff4e2','#7a5cf0'];
@@ -158,8 +161,10 @@ export function limpiarItem(i, k = 0) {
     if (o.base === 'sandwich') { o.pan = de(PANES, i.pan, 'molde'); o.rell = (Array.isArray(i.rell) ? i.rell : []).filter(t => de(RELLENOS, t)).slice(0, 8); }
   }
   if (i.hist) o.hist = txt(i.hist, 700);
+  if (i.m && i.m !== 'liso' && de(MOTIVOS, i.m)) o.m = i.m;
+  if (Array.isArray(i.et)) { const e = i.et.filter((t, j, a) => de(ETIQUETAS, t) && a.indexOf(t) === j); if (e.length) o.et = e; }
   const f = i.ficha && typeof i.ficha === 'object' ? i.ficha : {}, g = {};
-  for (const k in FICHA) if (f[k]) g[k] = txt(f[k], 60);
+  for (const k of [...Object.keys(FICHA), ...Object.keys(DETALLES)]) if (f[k]) g[k] = txt(f[k], 60);
   if (f.notas) g.notas = txt(f.notas, 90);
   for (const k of ['tueste', 'cuerpo', 'acidez', 'dulzor']) { const v = Math.min(5, Math.max(0, Math.round(+f[k] || 0))); if (v) g[k] = v; }
   if (Object.keys(g).length) o.ficha = g;
@@ -173,6 +178,7 @@ export function limpiar(m) {
   for (const [k, n] of [['hist', 700], ['dir', 90], ['hor', 90], ['ig', 40]]) if (m[k]) o[k] = txt(m[k], n);
   const wa = txt(m.wa, 24).replace(/\D/g, ''); if (wa) o.wa = wa;
   if (m.demo) o.demo = 1;
+  if (m.uid) o.uid = txt(m.uid, 24).replace(/[^\w-]/g, '');
   o.items = items; return o;
 }
 
@@ -183,11 +189,12 @@ export const DEMOS = ['sobremesa', 'nube-fria', 'miga-y-grano'];
 export async function leerPublicada(s) { try { const r = await fetch(`tiendas/${slug(s)}.json`, { cache: 'no-cache' }); return r.ok ? limpiar(await r.json()) : null; } catch { return undefined; } }
 export async function cargarTiendas() {
   let g = null; try { g = JSON.parse(localStorage.getItem(LL)); } catch {}
-  if (Array.isArray(g)) return g.map(limpiar).filter(Boolean);
+  if (Array.isArray(g)) return g.map(limpiar).filter(Boolean).map(conUid);
   const ts = (await Promise.all(DEMOS.map(leerPublicada))).filter(Boolean);
   try { const v = limpiar(JSON.parse(localStorage.getItem(V1))); if (v) { v.slug = libre(v.slug, ts); ts.unshift(v); } } catch {} // lo hecho en la primera versión no se pierde
-  return ts;
+  return ts.map(conUid);
 }
+const conUid = t => (t.uid ||= t.demo ? 'demo-' + t.slug : nid(), t);
 export function guardarTiendas(ts) { try { localStorage.setItem(LL, JSON.stringify(ts)); return true; } catch { return false; } }
 export function libre(s, ts, menos) { s = slug(s) || 'cafe'; let r = s, n = 2; while (ts.some(t => t !== menos && t.slug === r)) r = `${s}-${n++}`; return r; }
 

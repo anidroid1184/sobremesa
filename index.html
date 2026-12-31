@@ -24,18 +24,31 @@
 
 <section id="panel" hidden>
   <div class="hoja"><header><button class="marca" id="p-inicio" aria-label="Volver al inicio">Sobremesa</button><button class="b chico lleno" id="p-nuevo">Nuevo café</button></header>
-  <h2>Mis cafés</h2><p id="p-nota"></p><div id="tiendas"></div>
+  <h2>Mis cafés</h2><p id="p-nota"></p><div id="p-resumen"></div><div id="tiendas"></div>
   <footer><p>Tus cafés se guardan en este navegador. Descarga una copia para no perderlos o para seguir en otro equipo.</p><div class="fila"><button class="b chico" id="p-copia">Descargar copia</button><button class="b chico" id="p-abrir">Abrir copia o menú</button></div><input type="file" id="p-archivo" accept=".json,application/json" hidden></footer></div>
+</section>
+
+<section id="rejilla" hidden>
+  <div class="cubre"><div class="barra"><button class="marca" id="r-volver" aria-label="Volver a la portada"></button><div class="fila"><button class="b chico" id="r-editar">Editar</button><button class="b chico lleno" id="r-mesa">Mesa <b class="cuenta">0</b></button></div></div>
+  <h2 id="r-nombre"></h2><div class="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="r-busca" placeholder="¿Qué se te antoja?" aria-label="Buscar en la carta" autocomplete="off"></div></div>
+  <nav id="r-cats" aria-label="Categorías"></nav>
+  <div id="r-lista"></div><p id="r-nada" role="status" hidden></p>
 </section>
 
 <section id="carta" hidden>
   <header><button class="marca" id="volver" aria-label="Volver a la portada"></button>
     <nav id="cats" aria-label="Categorías"></nav>
-    <div class="fila"><button class="b chico" id="verlista">Lista</button><button class="b chico" id="editar">Editar</button><button class="b chico lleno" id="vermesa">Mesa <b id="cuenta">0</b></button></div></header>
+    <div class="fila"><button class="b chico" id="verlista">Carta</button><button class="b chico" id="editar">Editar</button><button class="b chico lleno" id="vermesa">Mesa <b class="cuenta" id="cuenta">0</b></button></div></header>
   <div class="aire"></div>
   <div class="medio"><button class="flecha" id="antes" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div class="hueco"></div><button class="flecha" id="despues" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
   <footer><div class="texto" aria-live="polite"><p id="desc"></p></div><div id="ficha" hidden></div>
     <div class="acc"><strong id="precio"></strong><button class="b" id="conocer" aria-expanded="false" aria-controls="ficha">Descripción</button><button class="b" id="abrir" aria-pressed="false">Por dentro</button><button class="b lleno" id="poner">A mi mesa</button></div></footer>
+</section>
+
+<section id="caja" hidden>
+  <div class="hoja"><header><button class="texto-b atras" id="k-volver">Mis cafés</button><button class="b chico" id="k-carta">Ver la carta</button></header>
+  <h2 id="k-nombre"></h2><div class="seg sub" role="tablist"><button role="tab" id="k-t-mesas">Mesas</button><button role="tab" id="k-t-ventas">Ventas</button><button role="tab" id="k-t-inv">Inventario</button></div>
+  <div id="k-cuerpo"></div></div>
 </section>
 
 <section id="mesa" hidden>
@@ -52,11 +65,14 @@
 </main>
 
 <svg id="ola" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q12.5 2 25 12T50 12T75 12T100 12V120H0Z"/></svg>
-<dialog id="dlista"><header><h2>La carta</h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="listado"></div></dialog>
+<dialog id="dmesa"><header><h2 id="m-n"></h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="m-cuerpo"></div></dialog>
+<dialog id="dcobro"><header><h2>Cobrar</h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="o-cuerpo"></div></dialog>
+<dialog id="drecibo"><div id="recibo"></div><div class="fila"><button class="b chico lleno" id="v-imprimir">Imprimir</button><a class="b chico" id="v-whats" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="b chico" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="dinfo"><header><h2 id="i-n"></h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="infocafe"></div></dialog>
 <dialog id="dcat"><header><h2>Agregar productos</h2><button class="b chico lleno" data-cerrar id="c-listo">Cerrar</button></header><input type="search" id="c-busca" placeholder="Busca: cold brew, sándwich, matcha…" aria-label="Buscar en el catálogo"><div id="c-propio"></div><div id="catalogo"></div></dialog>
 <dialog id="dnuevo"><header><h2>Nuevo café</h2><button class="b chico" data-cerrar>Cerrar</button></header><form id="n-forma"><label for="n-nombre">Nombre del café</label><input type="text" id="n-nombre" maxlength="28" required autocomplete="off"><span class="et">Empieza con</span><div id="n-paq"></div><button class="b lleno">Crear café</button></form></dialog>
 <dialog id="dabrir"><header><h2>Abrir</h2><button class="b chico" data-cerrar>Cerrar</button></header><p>Puede ser una copia de seguridad, el archivo de un café, o un enlace o código que te enviaron.</p><button class="b lleno" id="a-elegir">Elegir archivo</button><label for="a-pegar">O pega el enlace o el código</label><textarea id="a-pegar" rows="3"></textarea><p id="a-err" role="alert"></p><button class="b" id="a-cargar">Agregar a mis cafés</button></dialog>
+<div id="vuelo" aria-hidden="true"><div></div></div>
 <div id="aviso" role="status"></div>
 <script type="module" src="js/app.js"></script>
 </body></html>

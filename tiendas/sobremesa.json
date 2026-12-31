@@ -39,6 +39,10 @@
     ]
    ],
    "hist": "El que más se pide. Sacamos un espresso doble, texturizamos la leche hasta que queda como pintura y dibujamos el corazón frente a ti. Pídelo con leche de avena si prefieres.",
+   "m": "rayos",
+   "et": [
+    "reco"
+   ],
    "ficha": {
     "origen": "Huila, Colombia",
     "variedad": "Caturra",
@@ -75,7 +79,17 @@
     "huevo",
     "queso"
    ],
-   "hist": "Pan tostado por los dos lados, pollo a la plancha, tocineta crujiente y un huevo de yema blanda. Se sirve abierto si vas a compartir."
+   "hist": "Pan tostado por los dos lados, pollo a la plancha, tocineta crujiente y un huevo de yema blanda. Se sirve abierto si vas a compartir.",
+   "m": "cuadros",
+   "et": [
+    "reco"
+   ],
+   "ficha": {
+    "porcion": "1 persona, 340 g",
+    "tiempo": "12 minutos",
+    "acompana": "Cold brew de naranja",
+    "cambios": "Sin tocineta, pan sin gluten"
+   }
   },
   {
    "id": "d2",
@@ -105,7 +119,11 @@
      3
     ]
    ],
-   "hist": "Puré de fresa abajo, leche fría en el medio y matcha batido a mano encima. Mézclalo tú cuando ya le hayas tomado la foto."
+   "hist": "Puré de fresa abajo, leche fría en el medio y matcha batido a mano encima. Mézclalo tú cuando ya le hayas tomado la foto.",
+   "m": "ondas",
+   "et": [
+    "nuevo"
+   ]
   },
   {
    "id": "d3",
@@ -151,7 +169,8 @@
    ],
    "base": "dona",
    "salsa": "#ff7eb0",
-   "cat": "dulce"
+   "cat": "dulce",
+   "m": "terrazo"
   },
   {
    "id": "d5",
@@ -304,7 +323,13 @@
    ],
    "base": "pancakes",
    "salsa": "#c8741b",
-   "cat": "desayuno"
+   "cat": "desayuno",
+   "m": "puntos",
+   "ficha": {
+    "porcion": "Para compartir entre dos",
+    "tiempo": "15 minutos",
+    "acompana": "Latte de la casa"
+   }
   },
   {
    "id": "d12",
@@ -317,7 +342,16 @@
    "tops": [],
    "base": "tostada",
    "salsa": "#7da63a",
-   "cat": "desayuno"
+   "cat": "desayuno",
+   "m": "rayas",
+   "et": [
+    "vegetariano"
+   ],
+   "ficha": {
+    "porcion": "1 persona",
+    "tiempo": "8 minutos",
+    "cambios": "Sin huevo"
+   }
   },
   {
    "id": "d13",

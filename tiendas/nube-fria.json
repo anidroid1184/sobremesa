@@ -32,6 +32,10 @@
     ]
    ],
    "hist": "Infundimos el cold brew con nitrógeno. Cae como una cascada y forma una espuma cremosa sin una gota de leche.",
+   "m": "ondas",
+   "et": [
+    "reco"
+   ],
    "ficha": {
     "origen": "Tolima, Colombia",
     "variedad": "Caturra",
@@ -148,6 +152,11 @@
      "lechefria",
      3
     ]
+   ],
+   "m": "puntos",
+   "et": [
+    "reco",
+    "nuevo"
    ]
   },
   {

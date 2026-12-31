@@ -3,7 +3,7 @@ import * as T from '../lib/three.module.min.js';
 import { RoomEnvironment } from '../lib/RoomEnvironment.js';
 import { construir, botar } from './modelos.js';
 let gl, es, cam, activo = false; const L = 256, listas = new Map(), cola = [], pedidos = new WeakMap();
-export const huella = it => { const { id, n, d, p, c, hist, ficha, cat, ...r } = it; return JSON.stringify(r) + (it.cat === 'caliente'); };
+export const huella = it => { const { id, n, d, p, c, hist, ficha, cat, m, et, ...r } = it; return JSON.stringify(r) + (it.cat === 'caliente'); };
 function preparar() {
   gl = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.setSize(L, L, false); gl.toneMapping = T.NeutralToneMapping;
   es = new T.Scene(); const pm = new T.PMREMGenerator(gl); es.environment = pm.fromScene(new RoomEnvironment(), .03).texture; es.environmentIntensity = .7;
@@ -26,6 +26,7 @@ export function retrato(it, px = 900) { // foto grande para el afiche del QR
   const t = Math.tan(12 * Math.PI / 180), p = .36, d = Math.max(u.h * Math.cos(p) + u.w * Math.sin(p), u.w) / (2 * t) + u.w * .3; cam.position.set(0, u.h / 2 + Math.sin(p) * d, Math.cos(p) * d); cam.lookAt(0, u.h / 2, 0); gl.render(es, cam);
   const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(gl.domElement, 0, 0); botar(g); gl.setSize(L, L, false); return c;
 }
+export const yaLista = it => listas.get(huella(it));
 export function foto(it, alt = '') {
   const img = new Image(L, L), k = huella(it); img.alt = alt; img.className = 'foto'; img.draggable = false;
   if (listas.has(k)) { img.src = listas.get(k); img.classList.add('lista'); return img; }

@@ -1,18 +1,19 @@
-import { CATS, CAPAS, VASOS, TOQUES, PLATOS, PANES, RELLENOS, LETRAS, TUESTES, FICHA, desempacar, leerPublicada, cargarTiendas } from './datos.js';
+import { DETALLES, ETIQUETAS, CATS, CAPAS, VASOS, TOQUES, PLATOS, PANES, RELLENOS, LETRAS, TUESTES, FICHA, desempacar, leerPublicada, cargarTiendas } from './datos.js';
 import { crearEscena, calma } from './escena.js';
-import { foto } from './fotos.js';
-import { $, el, oscuro, avisar, S, alergenos, precio } from './comun.js';
+import { foto, yaLista } from './fotos.js';
+import { $, el, oscuro, tintaDe, avisar, S, alergenos, precio, motivo, fondoDe } from './comun.js';
 import './panel.js';
+import './caja.js';
 
 const sel = () => S.lista[S.E.i] || S.lista[0];
 const letra = t => { const l = LETRAS[t?.letra] || LETRAS.gordita; document.body.style.setProperty('--disp', l.f); document.body.style.setProperty('--peso', l.w || 400); };
 
 // ---------- fondo: cada plato trae su color y entra como una mancha ----------
 let capa = 0, colorAhora = '';
-function pintar(c, desde) {
-  if (c === colorAhora) return; colorAhora = c;
+function pintar(c, desde, m = '') {
+  if (c + m === colorAhora) return; colorAhora = c + m;
   const [a, b] = $('#fondo').children, n = capa++ % 2 ? a : b, v = n === a ? b : a;
-  n.style.background = c; n.style.zIndex = 1; v.style.zIndex = 0; n.getAnimations().forEach(x => x.cancel());
+  n.style.background = fondoDe({ c, m }); n.style.zIndex = 1; v.style.zIndex = 0; n.getAnimations().forEach(x => x.cancel());
   if (!calma.matches && desde !== null) { const h = $(`#${S.vista} .hueco`)?.getBoundingClientRect(), x = h?.width ? h.left + h.width / 2 : innerWidth / 2, y = h?.width ? h.top + h.height / 2 : innerHeight / 2; n.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` }], { duration: 750, easing: 'cubic-bezier(.3,.1,.2,1)' }); }
   const o = oscuro(c); document.body.style.setProperty('--t', o ? '#fff' : '#2b1210'); document.body.style.setProperty('--inv', o ? '#2b1210' : '#fff'); document.body.style.background = c;
 }
@@ -21,8 +22,8 @@ function pintar(c, desde) {
 let taza = '';
 function ver(v) {
   S.vista = v; document.body.dataset.vista = v; cerrarPlato(); cerrarFicha();
-  for (const s of ['portada', 'panel', 'carta', 'mesa', 'editor']) $('#' + s).hidden = s !== v;
-  const t = S.t, loza = t?.loza || '#ffffff', fondo = t?.fondo || '#ff9eb5'; letra(v === 'panel' ? null : t);
+  for (const s of ['portada', 'panel', 'rejilla', 'carta', 'mesa', 'caja', 'editor']) $('#' + s).hidden = s !== v;
+  const t = S.t, loza = t?.loza || '#ffffff', fondo = t?.fondo || '#ff9eb5'; letra(v === 'panel' ? null : t); $('#titulo').style.opacity = '';
   if (v === 'portada') {
     if (taza !== loza) S.E.pintarPortada(taza = loza); pintar(fondo);
     $('#local').textContent = t ? t.local : 'Sobremesa'; $('#lema').textContent = t ? t.lema : 'Menús en 3D para cafés que quieren antojar';
@@ -31,10 +32,12 @@ function ver(v) {
     document.title = t && S.cliente ? t.local : 'Sobremesa'; requestAnimationFrame(ajustarNombre);
   }
   if (v === 'mesa') { pintar(fondo); pintarMesa(true); }
+  if (v === 'rejilla') { pintar('#ffffff', null); dibRejilla(); }
+  if (v === 'caja') pintar('#ffffff', null);
   if (v === 'panel') { S.t = null; pintar('#ffffff'); S.fn.dibTiendas(); }
   S.E.modo(v, $(`#${v} .hueco`));
 }
-function abrirTienda(t, v = 'portada') { S.t = t; S.cat = 'todo'; S.mesa = {}; S.E.vaciar(); contar(); if (v === 'carta') abrirCarta(); else ver(v); }
+function abrirTienda(t, v = 'portada') { S.t = t; S.cat = 'todo'; S.mesa = {}; S.E.vaciar(); contar(); if (v === 'carta') abrirRejilla(); else ver(v); }
 async function entrar(destino) {
   if (entrar.ya) return; entrar.ya = true; const P = $('#portada'); P.style.transition = 'opacity .3s'; P.style.opacity = 0;
   const ola = $('#ola'), con = !calma.matches, z = S.E.zambullir(); // la cámara cae dentro del café
@@ -48,6 +51,10 @@ async function entrar(destino) {
 function filtrar(id) {
   const its = S.t.items; if (S.cat !== 'todo' && !its.some(i => i.cat === S.cat)) S.cat = 'todo';
   S.lista = its.filter(i => S.cat === 'todo' || i.cat === S.cat); S.E.lista(S.lista, Math.max(0, S.lista.findIndex(i => i.id === id)));
+  dibCats();
+}
+function dibCats() {
+  const its = S.t.items;
   $('#cats').replaceChildren(...Object.entries(CATS).filter(([k]) => k === 'todo' || its.some(i => i.cat === k)).map(([k, n]) => el('button', { 'aria-pressed': k === S.cat, onclick: () => { cerrarPlato(); S.cat = k; filtrar(); $('#cats [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); } }, n)));
 }
 function abrirCarta(id) {
@@ -59,7 +66,7 @@ function mostrar(it) {
   t.replaceChildren(...it.n.split(' ').flatMap(p => [el('span', {}, [...p].map(l => el('b', { style: { 'animation-delay': n++ * 16 + 'ms' } }, l))), ' '])); t.setAttribute('aria-label', it.n);
   $('#desc').textContent = it.d; $('#precio').textContent = it.p ? precio(S.t, it.p) : '';
   const i = S.lista.indexOf(it); $('#antes').disabled = i <= 0; $('#despues').disabled = i >= S.lista.length - 1;
-  pintar(it.c); if (!$('#ficha').hidden) dibFicha(it); ajustarTitulo();
+  pintar(it.c, undefined, it.m); if (!$('#ficha').hidden) dibFicha(it); ajustarTitulo();
 }
 function ajustarTitulo() {
   const t = $('#titulo'), W = t.clientWidth, H = innerHeight; let f = Math.min(W * .21, H * .17, 190); if (S.t?.letra === 'moderna') f *= .8; t.style.fontSize = f + 'px';
@@ -79,12 +86,12 @@ function receta(it) {
   return it.base === 'sandwich' ? [PANES[it.pan].n, ...[...it.rell].reverse().map(k => RELLENOS[k].n)].map(n => [n]) : [];
 }
 function dibFicha(it) {
-  const f = it.ficha || {}, al = alergenos(it), rs = receta(it), tq = it.tops.filter(t => t !== 'arte').map(t => TOQUES[t].n);
+  const datos = { ...FICHA, ...DETALLES }, f = it.ficha || {}, al = alergenos(it), rs = receta(it), tq = it.tops.filter(t => t !== 'arte').map(t => TOQUES[t].n);
   $('#ficha').replaceChildren(...[
-    el('h3', {}, it.n), el('p', {}, it.hist || it.d),
+    el('h3', {}, it.n), it.et ? el('div', { className: 'ets' }, it.et.map(e => el('span', {}, ETIQUETAS[e]))) : null, el('p', {}, it.hist || it.d),
     f.notas ? el('div', { className: 'notas' }, el('h4', {}, 'Notas de cata'), el('p', {}, f.notas.split(/[,;]/).map(x => x.trim()).filter(Boolean).map(x => el('span', {}, x)))) : null,
     f.cuerpo || f.acidez || f.dulzor || f.tueste ? el('div', { className: 'medidas' }, [['Cuerpo', f.cuerpo], ['Acidez', f.acidez], ['Dulzor', f.dulzor]].filter(x => x[1]).map(x => medida(...x)), f.tueste ? el('div', { className: 'medida' }, el('span', {}, 'Tueste'), el('b', {}, el('em', { style: { background: ['', '#c08a55', '#9a6335', '#74431f', '#4d2712', '#2a130a'][f.tueste] } }), TUESTES[f.tueste])) : null) : null,
-    Object.keys(FICHA).some(k => f[k]) ? el('dl', {}, Object.entries(FICHA).filter(([k]) => f[k]).flatMap(([k, [n]]) => [el('dt', {}, n), el('dd', {}, f[k])])) : null,
+    Object.keys(datos).some(k => f[k]) ? el('dl', {}, Object.entries(datos).filter(([k]) => f[k]).flatMap(([k, [n]]) => [el('dt', {}, n), el('dd', {}, f[k])])) : null,
     rs.length ? el('div', { className: 'receta' }, el('h4', {}, 'Qué lleva'), rs[0].length > 1 ? el('div', { className: 'capas' }, el('div', { className: 'pila' }, rs.map(r => el('i', { style: { background: r[1], flex: r[2] } }))), el('ul', {}, rs.map(r => el('li', {}, el('span', {}, r[0]), r[3])))) : el('p', {}, rs.map(r => r[0]).join(', ')), tq.length ? el('p', {}, 'Con ' + tq.join(', ').toLowerCase() + '.') : null) : tq.length ? el('p', {}, 'Con ' + tq.join(', ').toLowerCase() + '.') : null,
     al.length ? el('p', { className: 'alerg' }, el('b', {}, 'Contiene '), al.join(', ') + '. Si tienes una alergia, confírmalo con el café.') : null
   ].filter(Boolean));
@@ -115,7 +122,7 @@ function rotular() {
 
 // ---------- mi mesa ----------
 const enMesa = () => S.t.items.filter(i => S.mesa[i.id]);
-function contar() { const n = Object.values(S.mesa).reduce((a, b) => a + b, 0), c = $('#cuenta'); c.textContent = n; c.classList.remove('salta'); void c.offsetWidth; if (n) c.classList.add('salta'); }
+function contar() { const n = Object.values(S.mesa).reduce((a, b) => a + b, 0), cs = document.querySelectorAll('.cuenta'); cs.forEach(c => { c.textContent = n; c.classList.remove('salta'); void c.offsetWidth; if (n) c.classList.add('salta'); }); }
 $('#poner').onclick = () => { const it = sel(); S.mesa[it.id] = (S.mesa[it.id] || 0) + 1; S.E.saltar(); contar(); };
 function pintarMesa(escena) {
   const its = enMesa(), m = S.mesa, suma = its.reduce((s, i) => s + i.p * m[i.id], 0);
@@ -126,21 +133,55 @@ function pintarMesa(escena) {
 }
 function cambiar(id, d) { const m = S.mesa; m[id] = Math.max(0, (m[id] || 0) + d); const fuera = !m[id]; if (fuera) delete m[id]; contar(); pintarMesa(fuera); }
 
-function listar() {
-  $('#listado').replaceChildren(...Object.entries(CATS).slice(1).flatMap(([k, n]) => { const g = S.t.items.filter(i => i.cat === k); return g.length ? [el('h3', {}, n), el('div', { className: 'rejilla' }, g.map(i => el('button', { style: { '--c': i.c, '--k': oscuro(i.c) ? '#fff' : '#2b1210' }, onclick: () => { $('#dlista').close(); cerrarPlato(); S.cat = 'todo'; filtrar(i.id); mostrar(i); } }, foto(i), el('b', {}, i.n), el('span', {}, i.p ? precio(S.t, i.p) : ''))))] : []; }));
-  $('#dlista').showModal();
+// ---------- cuadrícula: la carta completa, con buscador ----------
+const norma = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const loQueTiene = i => norma([i.n, i.d, i.hist, i.ficha?.notas, i.ficha?.origen, CATS[i.cat], ...(i.et || []).map(e => ETIQUETAS[e]), ...i.tops.map(t => TOQUES[t].n), ...(i.capas || []).map(c => CAPAS[c[0]].n), ...(i.rell || []).map(r => RELLENOS[r].n), i.base ? PLATOS[i.base].n : '', i.pan ? PANES[i.pan].n : ''].join(' '));
+function abrirRejilla() { if (!S.t.items.length) return S.cliente ? avisar('Este café todavía no tiene productos') : S.fn.abrirEditor(); S.cat = 'todo'; $('#r-busca').value = ''; ver('rejilla'); $('#rejilla').scrollTop = 0; }
+function dibRejilla() {
+  const t = S.t, R = $('#rejilla'); R.style.setProperty('--f', t.fondo); R.style.setProperty('--ft', tintaDe(t.fondo)); R.style.setProperty('--fi', oscuro(t.fondo) ? '#2b1210' : '#fff');
+  $('#r-volver').textContent = t.local; $('#r-nombre').textContent = t.lema || t.local; $('#r-editar').hidden = S.cliente; llenar(true);
+}
+function llenar(entrada) {
+  const its = S.t.items, q = norma($('#r-busca').value.trim()).split(/\s+/).filter(Boolean); if (S.cat !== 'todo' && !its.some(i => i.cat === S.cat)) S.cat = 'todo';
+  $('#r-cats').replaceChildren(...Object.entries(CATS).filter(([k]) => k === 'todo' || its.some(i => i.cat === k)).map(([k, n]) => el('button', { 'aria-pressed': k === S.cat, onclick: () => { S.cat = k; llenar(true); } }, n)));
+  const vis = its.filter(i => (S.cat === 'todo' || i.cat === S.cat) && q.every(p => loQueTiene(i).includes(p)));
+  $('#r-lista').replaceChildren(...vis.map((i, n) => el('button', { className: 'pieza' + (i.et?.includes('reco') && !q.length ? ' grande' : ''), 'data-id': i.id, style: { background: fondoDe(i), color: tintaDe(i.c), 'animation-delay': entrada ? Math.min(n, 14) * 38 + 'ms' : '0ms' }, onclick: e => volar(i, e.currentTarget, vis) },
+    foto(i), i.et ? el('em', {}, ETIQUETAS[i.et[0]]) : null, el('b', {}, i.n), el('span', {}, i.p ? precio(S.t, i.p) : ''))));
+  $('#r-nada').hidden = vis.length > 0; $('#r-nada').textContent = 'No encontramos eso en la carta. Prueba con otra palabra o mira todo.';
+}
+// Al tocar una pieza, su color inunda la pantalla y el plato vuela hasta el centro, donde lo recibe el modelo 3D
+const inset = (r, q) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${q}px)`;
+let volando = false;
+async function volar(it, pieza, vis) {
+  if (volando) return; volando = true; const r = pieza.getBoundingClientRect(), f = pieza.querySelector('.foto'), fr = f.getBoundingClientRect(), V = $('#vuelo'), con = !calma.matches && yaLista(it);
+  const D = V.firstElementChild, img = con && el('img', { src: yaLista(it), alt: '' });
+  if (con) { D.style.background = fondoDe(it); V.replaceChildren(D, img); V.style.visibility = 'visible'; Object.assign(img.style, { left: fr.left + 'px', top: fr.top + 'px', width: fr.width + 'px' }); D.animate([{ clipPath: inset(r, 26) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 520, easing: 'cubic-bezier(.5,0,.1,1)', fill: 'forwards' }); }
+  S.E.listo(it.id); S.lista = vis; ver('carta'); $('#volver').textContent = S.t.local; $('#editar').hidden = S.cliente; dibCats(); S.E.lista(vis, vis.indexOf(it)); colorAhora = ''; mostrar(it);
+  if (con) {
+    await new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))); const h = $('#carta .hueco').getBoundingClientRect(), L = Math.min(h.width, h.height) * 1.04, x = h.left + h.width / 2 - L / 2, y = h.top + h.height / 2 - L / 2, k = L / fr.width;
+    await img.animate([{ transform: 'none' }, { transform: `translate(${(x - fr.left) * .55}px,${(y - fr.top) * .55 - 70}px) scale(${1 + (k - 1) * .75}) rotate(-9deg)`, offset: .55, easing: 'cubic-bezier(.3,0,.4,1)' }, { transform: `translate(${x - fr.left}px,${y - fr.top}px) scale(${k})` }], { duration: 640, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).finished;
+    S.E.saltar(.55); await V.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170 }).finished; V.style.visibility = 'hidden'; V.replaceChildren(D); D.getAnimations().forEach(a => a.cancel());
+  }
+  volando = false;
+}
+async function cerrarVuelo() {
+  if (volando) return; const it = S.lista[S.E.actual] || sel(); volando = true; S.cat = S.lista.length === S.t.items.length ? 'todo' : S.cat; ver('rejilla'); S.E.listo(null);
+  const p = $('#r-lista').querySelector(`[data-id="${it.id}"]`), V = $('#vuelo'), D = V.firstElementChild;
+  if (p) { p.scrollIntoView({ block: 'center' }); if (!calma.matches) { document.querySelectorAll('.pieza').forEach(x => x.style.animation = 'none'); D.style.background = fondoDe(it); V.replaceChildren(D); V.style.visibility = 'visible'; await D.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: inset(p.getBoundingClientRect(), 26) }], { duration: 430, easing: 'cubic-bezier(.4,0,.1,1)', fill: 'forwards' }).finished; await V.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130 }).finished; V.style.visibility = 'hidden'; D.getAnimations().forEach(a => a.cancel()); } p.focus({ preventScroll: true }); }
+  volando = false;
 }
 
 // ---------- controles ----------
-Object.assign(S.fn, { ver, pintar, filtrar, mostrar, abrirCarta, abrirTienda, sel, letra, contar, taza: c => S.E.pintarPortada(taza = c) });
+Object.assign(S.fn, { ver, pintar, filtrar, mostrar, abrirCarta, abrirRejilla, abrirTienda, sel, letra, contar, taza: c => S.E.pintarPortada(taza = c) });
 document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-$('#entrar').onclick = () => entrar(() => S.t ? abrirCarta() : ver('panel'));
+$('#entrar').onclick = () => entrar(() => S.t ? abrirRejilla() : ver('panel'));
 $('#segundo').onclick = () => !S.t ? entrar(() => abrirTienda(S.tiendas.find(t => t.demo) || S.tiendas[0], 'carta')) : S.cliente ? infoCafe() : ver('panel');
-$('#volver').onclick = () => ver('portada'); $('#editar').onclick = () => S.fn.abrirEditor(sel().id); $('#verlista').onclick = listar;
-$('#vermesa').onclick = () => ver('mesa'); $('#mesavolver').onclick = () => abrirCarta(sel()?.id);
+$('#volver').onclick = cerrarVuelo; $('#editar').onclick = () => S.fn.abrirEditor(sel().id); $('#verlista').onclick = cerrarVuelo; $('#r-volver').onclick = () => ver('portada'); $('#r-mesa').onclick = () => ver('mesa'); $('#r-editar').onclick = () => S.fn.abrirEditor();
+$('#r-busca').oninput = () => llenar(false);
+$('#vermesa').onclick = () => ver('mesa'); $('#mesavolver').onclick = () => abrirRejilla();
 $('#antes').onclick = () => mover(-1); $('#despues').onclick = () => mover(1); $('#p-inicio').onclick = () => { S.t = null; ver('portada'); };
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; if (e.key === 'ArrowLeft') mover(-1); if (e.key === 'ArrowRight') mover(1); if (e.key === 'Escape') { cerrarPlato(); cerrarFicha(); } });
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; if (e.key === 'ArrowLeft') mover(-1); if (e.key === 'ArrowRight') mover(1); if (e.key === 'Escape') { if (S.E.abierto) cerrarPlato(); else if (!$('#ficha').hidden) cerrarFicha(); else if (S.vista === 'carta') cerrarVuelo(); } });
 addEventListener('resize', () => S.vista === 'carta' ? ajustarTitulo() : S.vista === 'portada' && ajustarNombre());
 let rueda = 0; addEventListener('wheel', e => { if (S.vista !== 'carta' || document.querySelector('dialog[open]') || e.target.closest?.('#ficha')) return; const t = performance.now(), d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 12 && t - rueda > 420) { rueda = t; mover(Math.sign(d)); } }, { passive: true });
 
