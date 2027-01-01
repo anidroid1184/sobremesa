@@ -87,7 +87,7 @@ export function crearEscena(lienzo) {
 
   // ----- cámara -----
   const C = { p: 1.05, d: 10, y: .5, sx: 0, sy: 0 }, v3 = new T.Vector3(); let zam = 0, pegar = true, t0 = performance.now(), reloj = 0;
-  const angulo = { portada: 1.02, carta: .36, editor: .4, panel: .4, rejilla: .36, caja: .4, mesa: .78 };
+  const angulo = { portada: 1.02, carta: .36, editor: .4, panel: .4, rejilla: .36, caja: .4, inicio: .4, menu: .4, ajustes: .4, mesa: .78 };
   function encuadre(dt) {
     const r = hueco?.getBoundingClientRect(); if (!r || r.width < 10 || r.height < 10) return;
     let w, h, y, p = angulo[modo], f = tan(cam.fov * PI / 360);
@@ -104,7 +104,7 @@ export function crearEscena(lienzo) {
 
   let idx = 0, alCambiar = () => {}, alCuadro = () => {};
   function cuadro(t) {
-    requestAnimationFrame(cuadro); let dt = min(.05, (t - t0) / 1000); t0 = t; if (document.hidden || dt <= 0) return; reloj += dt; if (modo === 'panel' || modo === 'rejilla' || modo === 'caja') return;
+    requestAnimationFrame(cuadro); let dt = min(.05, (t - t0) / 1000); t0 = t; if (document.hidden || dt <= 0) return; reloj += dt; if (['panel', 'rejilla', 'caja', 'inicio', 'menu', 'ajustes'].includes(modo)) return;
     lento = suave(lento, dt, 1.2, dt); if (reloj > 3 && lento > .03 && calidad > .5) { calidad -= .17; lento = .016; medir(); } // baja la resolución si el equipo no da
     for (const a of [...tw]) { a.t += dt; if (a.t < 0) continue; const k = min(1, a.t / a.s); a.fn(k >= 1 ? 1 : a.ease(k)); if (k >= 1) { tw.delete(a); a.ok(); } }
     const enCarta = modo === 'carta' || modo === 'editor';

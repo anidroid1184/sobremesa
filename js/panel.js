@@ -9,12 +9,15 @@ const F = S.fn;
 // En GitHub Pages los enlaces apuntan al mismo sitio; en cualquier otra vista, al sitio público.
 const PROPIO = /\.github\.io$|^localhost$/.test(location.hostname), BASE = PROPIO ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://anidroid1184.github.io/sobremesa/';
 const REPO = (() => { const u = new URL(BASE), m = u.hostname.match(/^(.+)\.github\.io$/); return m ? `https://github.com/${m[1]}/${u.pathname.split('/')[1] || m[0]}` : 'https://github.com/anidroid1184/sobremesa'; })();
-const salvar = () => { if (!guardarTiendas(S.tiendas) && !salvar.d) { salvar.d = 1; avisar('Este navegador no deja guardar. Descarga una copia antes de cerrar.'); } };
-let pend; const rehacer = () => { clearTimeout(pend); pend = setTimeout(salvar, 250); };
+const salvar = () => { if (!guardarTiendas(S.tiendas) && !salvar.d) { salvar.d = 1; avisar('Este navegador no deja guardar. Descarga una copia antes de cerrar.'); } F.pintarNav(); };
+let pend; const rehacer = () => { clearTimeout(pend); pend = setTimeout(() => { pend = 0; salvar(); }, 250); };
 const bajar = (nombre, blob) => { const a = el('a', { href: URL.createObjectURL(blob), download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 const json = o => new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' });
 const publico = t => { const { demo, uid, ...r } = copia(limpiar(t)); return r; };
 const igual = (a, b) => a && b && JSON.stringify(publico(a)) === JSON.stringify(publico(b));
+F.salvar = salvar; F.rehacer = rehacer; F.bajar = bajar; F.estado = estado;
+F.guardarYa = () => { if (S.t) { S.t.local = S.t.local.trim() || 'Mi café'; S.t.items.forEach(i => i.n = i.n.trim() || 'Sin nombre'); } clearTimeout(pend); salvar(); };
+addEventListener('pagehide', () => { if (pend) { clearTimeout(pend); salvar(); } });
 async function estado(t) { const p = await leerPublicada(t.slug); return p === undefined ? ['duda', 'Sin conexión para revisar'] : !p ? ['no', 'Sin publicar'] : igual(p, t) ? ['si', 'Publicado'] : ['cambios', 'Con cambios sin publicar']; }
 
 // ---------- mis cafés ----------
@@ -24,21 +27,21 @@ F.dibTiendas = () => {
   $('#tiendas').replaceChildren(...S.tiendas.map(t => {
     const L = LETRAS[t.letra], est = el('span', { className: 'estado' }, 'Revisando…'); estado(t).then(([k, x]) => { est.textContent = x; est.dataset.e = k; });
     const pl = t.items.filter(i => i.tipo === 'plato'), be = t.items.filter(i => i.tipo === 'bebida'), v = [pl[0] || be[2], be[0] || pl[2], pl[1] || be[1]].filter(Boolean);
-    return el('article', {}, el('button', { className: 'afiche', style: { background: t.fondo, color: tintaDe(t.fondo) }, onclick: () => F.abrirTienda(t) }, el('strong', { style: { 'font-family': L.f, 'font-weight': L.w || 400 } }, t.local), el('span', { className: 'trio' }, v.map(i => foto(i)))),
-      el('div', { className: 'pie' }, el('p', {}, `${t.items.length} ${t.items.length === 1 ? 'producto' : 'productos'}${t.demo ? ', ejemplo' : ''}`, est), el('p', { className: 'hoy' }, F.cajaCorta(t)), el('div', { className: 'fila' }, el('button', { className: 'b chico lleno', onclick: () => { F.abrirTienda(t, 'editor'); F.abrirEditor(); } }, 'Editar'), el('button', { className: 'b chico', onclick: () => F.abrirCaja(t) }, 'Caja'), el('button', { className: 'b chico', onclick: () => { F.abrirTienda(t, 'editor'); F.abrirEditor(null, 'comp'); } }, 'Compartir'),
-        el('button', { className: 'texto-b', onclick: () => { const c = copia(t); delete c.demo; c.uid = nid(); c.local = (t.local + ' 2').slice(0, 28); c.slug = libre(c.local, S.tiendas); S.tiendas.splice(S.tiendas.indexOf(t) + 1, 0, c); salvar(); F.dibTiendas(); } }, 'Duplicar'),
-        el('button', { className: 'texto-b', onclick: () => { const i = S.tiendas.indexOf(t); S.tiendas.splice(i, 1); salvar(); F.dibTiendas(); avisar(`Eliminaste ${t.local}`, 'Deshacer', () => { S.tiendas.splice(i, 0, t); salvar(); if (S.vista === 'panel') F.dibTiendas(); }); } }, 'Eliminar'))));
+    return el('article', {}, el('button', { className: 'afiche', style: { background: t.fondo, color: tintaDe(t.fondo) }, onclick: () => { F.usar(t); F.ir('inicio'); } }, el('strong', { style: { 'font-family': L.f, 'font-weight': L.w || 400 } }, t.local), el('span', { className: 'trio' }, v.map(i => foto(i)))),
+      el('div', { className: 'pie' }, el('p', {}, `${t.items.length} ${t.items.length === 1 ? 'producto' : 'productos'}${t.demo ? ', ejemplo' : ''}`, est), el('p', { className: 'hoy' }, F.cajaCorta(t)), el('div', { className: 'fila' }, el('button', { className: 'b chico lleno', onclick: () => { F.usar(t); F.ir('inicio'); } }, 'Administrar'), el('button', { className: 'b chico', onclick: () => { F.usar(t); F.ir('mesas'); } }, 'Mesas'), el('button', { className: 'b chico', onclick: () => F.abrirTienda(t, 'carta') }, 'Ver la carta'))));
   }), el('button', { className: 'nuevo', onclick: nuevoCafe }, el('b', {}, '+'), 'Nuevo café'));
 };
+F.duplicar = t => { const c = copia(t); delete c.demo; c.uid = nid(); c.local = (t.local + ' 2').slice(0, 28); c.slug = libre(c.local, S.tiendas); S.tiendas.splice(S.tiendas.indexOf(t) + 1, 0, c); salvar(); F.ir('todos'); avisar(`Creaste ${c.local}`); };
+F.eliminar = t => { const i = S.tiendas.indexOf(t); S.tiendas.splice(i, 1); salvar(); F.ir('todos'); avisar(`Eliminaste ${t.local}`, 'Deshacer', () => { S.tiendas.splice(i, 0, t); salvar(); if (S.vista === 'panel') F.dibTiendas(); }); };
 let paq = 'especialidad';
 function nuevoCafe() {
   $('#n-nombre').value = ''; const dib = () => $('#n-paq').replaceChildren(...Object.entries(PAQUETES).map(([k, p]) => el('button', { type: 'button', 'aria-pressed': k === paq, onclick: () => { paq = k; dib(); } }, foto(TODAS.find(x => x.n === p.de[k === 'brunch' ? 0 : k === 'especialidad' ? 1 : 2] || x.n === p.de[0])), el('b', {}, p.n), el('span', {}, p.d)))); dib(); $('#dnuevo').showModal(); $('#n-nombre').focus();
 }
 $('#p-nuevo').onclick = nuevoCafe;
 $('#n-forma').onsubmit = e => { e.preventDefault(); const n = $('#n-nombre').value.trim(); if (!n) return; const its = PAQUETES[paq].de.map(x => ({ ...copia(TODAS.find(t => t.n === x)), id: nid() })), c = ['#ff9eb5', '#7ad7e8', '#ffd84d', '#ff7d3b', '#b9a6ff', '#c9e265'];
-  const t = limpiar({ uid: nid(), local: n, slug: libre(n, S.tiendas), lema: 'Pasa, siéntate y elige sin afán', fondo: c[S.tiendas.length % c.length], items: its }); S.tiendas.push(t); salvar(); $('#dnuevo').close(); F.abrirTienda(t, 'editor'); F.abrirEditor(); avisar(`${n} ya tiene carta. Ponle precios y hazla tuya.`); };
-$('#p-copia').onclick = () => bajar('sobremesa-copia.json', json({ sobremesa: 2, tiendas: S.tiendas, caja: F.cajaDatos() }));
-$('#p-abrir').onclick = () => { $('#a-err').textContent = ''; $('#a-pegar').value = ''; $('#dabrir').showModal(); }; $('#a-elegir').onclick = () => $('#p-archivo').click();
+  const t = limpiar({ uid: nid(), local: n, slug: libre(n, S.tiendas), lema: 'Pasa, siéntate y elige sin afán', fondo: c[S.tiendas.length % c.length], items: its }); S.tiendas.push(t); salvar(); $('#dnuevo').close(); F.usar(t); F.ir('menu'); avisar(`${n} ya tiene carta. Ponle precios y hazla tuya.`); };
+$('#p-copia').onclick = F.respaldar = () => bajar('sobremesa-copia.json', json({ sobremesa: 2, tiendas: S.tiendas, caja: F.cajaDatos() }));
+$('#p-abrir').onclick = F.restaurar = () => { $('#a-err').textContent = ''; $('#a-pegar').value = ''; $('#dabrir').showModal(); }; $('#a-elegir').onclick = () => $('#p-archivo').click();
 async function sumar(txt) {
   let ts = null, caja; try { const j = JSON.parse(txt); caja = j.caja; ts = (Array.isArray(j.tiendas) ? j.tiendas : [j]).map(limpiar).filter(Boolean); } catch { const m = await desempacar(txt); ts = m ? [m] : []; }
   if (!ts.length) { $('#a-err').textContent = 'Eso no es un menú de Sobremesa. Revisa que esté completo.'; return; }
@@ -47,7 +50,7 @@ async function sumar(txt) {
     if (mio >= 0 && T[mio].demo) { T[mio] = t; n++; continue; } // un ejemplo sin estrenar cede su lugar a la versión de la copia
     const antes = t.uid; t.uid = mio >= 0 || !antes ? nid() : antes; if (caja?.[antes] && t.uid !== antes) { caja[t.uid] = caja[antes]; delete caja[antes]; }
     t.slug = libre(t.slug, T); T.push(t); n++;
-  } if (caja) F.sumarCaja(caja); salvar(); $('#dabrir').close(); F.dibTiendas(); avisar(n ? `Se ${n === 1 ? 'agregó 1 café' : `agregaron ${n} cafés`}` : 'Ya tenías esos cafés, sin cambios');
+  } if (caja) F.sumarCaja(caja); salvar(); $('#dabrir').close(); F.ir('todos'); avisar(n ? `Se ${n === 1 ? 'agregó 1 café' : `agregaron ${n} cafés`}` : 'Ya tenías esos cafés, sin cambios');
 }
 $('#p-archivo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) sumar(await f.text()); }; $('#a-cargar').onclick = () => sumar($('#a-pegar').value);
 
@@ -56,21 +59,14 @@ const campo = (n, c, ayuda) => el('label', { className: 'campo' }, el('span', {}
 const grupo = (n, ...c) => el('fieldset', {}, el('legend', {}, n), ...c);
 const opciones = (o, es, al) => el('div', { className: 'ops' }, Object.entries(o).map(([k, v]) => el('button', { type: 'button', 'aria-pressed': es(k), onclick: () => al(k) }, v.n)));
 const tonos = (cs, v, al, n) => el('div', { className: 'ops tonos' }, cs.map(c => el('button', { type: 'button', 'aria-label': `${n} ${c}`, 'aria-pressed': c === v, style: { '--c': c }, onclick: () => al(c) })), el('label', { className: 'otro', style: { '--c': v }, title: 'Otro color' }, el('input', { type: 'color', value: v, 'aria-label': `${n}: otro color`, onchange: e => al(e.target.value) })));
-let pes = 'items', sub = 'receta';
-F.abrirEditor = (id, p = 'items') => { S.cat = 'todo'; F.filtrar(id); S.det = id || null; S.E.listo(null); F.ver('editor'); pestana(p); };
-function pestana(k) { pes = k; for (const p of ['items', 'local', 'comp']) { $('#p-' + p).hidden = p !== k; $('#t-' + p).ariaSelected = String(p === k); } $('.panel').scrollTop = 0; dibujar(); }
-const dibujar = () => ({ items: () => S.det ? dibDetalle() : dibLista(), local: dibLocal, comp: dibComp })[pes]();
-$('#t-items').onclick = () => { S.det = null; pestana('items'); }; $('#t-local').onclick = () => pestana('local'); $('#t-comp').onclick = () => pestana('comp');
-$('#listo').onclick = () => { clearTimeout(pend); const t = S.t; t.local = t.local.trim() || 'Mi café'; t.items.forEach(i => i.n = i.n.trim() || 'Sin nombre'); salvar(); t.items.length ? F.abrirRejilla() : F.ver('panel'); };
-const elegir = id => { F.filtrar(id); S.det = id; sub = 'receta'; $('.panel').scrollTop = 0; dibDetalle(); };
+let pes = 'items', sub = 'receta', ult;
+F.abrirEditor = (id, p = 'items') => { S.cat = 'todo'; F.filtrar(id); S.det = id || null; S.E.listo(null); sub = id && id === ult ? sub : 'receta'; ult = id; F.ver('editor'); pestana(p); };
+function pestana(k) { pes = k; for (const p of ['items', 'local', 'comp']) { $('#p-' + p).hidden = p !== k; } $('.panel').scrollTop = 0; if (k !== 'items') $('#e-cab').replaceChildren(el('h2', {}, k === 'local' ? 'Mi café' : 'Compartir')); dibujar(); }
+const dibujar = () => ({ items: dibDetalle, local: dibLocal, comp: dibComp })[pes]();
+const elegir = id => F.ir('editar', { id });
 
-function dibLista() {
-  const t = S.t, P = $('#p-items'); if (t.items.length) F.pintar((F.sel() || t.items[0]).c);
-  P.replaceChildren(el('button', { className: 'b lleno ancho', onclick: abrirCatalogo }, 'Agregar productos'), t.items.length ? '' : el('p', {}, 'Esta carta está vacía. Elige del catálogo o crea algo desde cero.'),
-    ...Object.entries(CATS).slice(1).map(([k, n]) => { const g = t.items.filter(i => i.cat === k); return g.length ? el('div', { className: 'lote' }, el('h3', {}, n), g.map(i => el('div', { className: 'prod' }, el('button', { onclick: () => elegir(i.id), 'aria-label': 'Editar ' + i.n }, el('i', { style: { background: fondoDe(i) } }, foto(i)), el('span', {}, el('b', {}, i.n || 'Sin nombre'), el('small', {}, i.d))), el('label', {}, el('span', {}, t.moneda), el('input', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', 'aria-label': 'Precio de ' + i.n, value: i.p || '', placeholder: '0', oninput: e => { i.p = Math.max(0, +e.target.value || 0); rehacer(); } }))))) : null; }).filter(Boolean));
-}
 function dibDetalle() {
-  const t = S.t, it = t.items.find(i => i.id === S.det); if (!it) { S.det = null; return dibLista(); }
+  const t = S.t, it = t.items.find(i => i.id === S.det); if (!it) return F.ir('menu');
   const P = $('.panel'), sc = P.scrollTop, ae = document.activeElement?.closest?.('.panel') ? document.activeElement : null, act = ae && (ae.id || ae.ariaLabel || ae.textContent);
   const toca = () => { rehacer(); dibDetalle(); }, idx = t.items.indexOf(it), beb = it.tipo === 'bebida'; F.pintar(it.c, undefined, it.m);
   const fi = (k, v) => { it.ficha ||= {}; if (v) it.ficha[k] = v; else delete it.ficha[k]; if (!Object.keys(it.ficha).length) delete it.ficha; rehacer(); };
@@ -97,9 +93,11 @@ function dibDetalle() {
     estilo: () => [grupo('Color de fondo', tonos(FONDOS, it.c, c => { it.c = c; toca(); }, 'Fondo')), grupo('Dibujo del fondo', el('div', { className: 'motivos' }, Object.entries(MOTIVOS).map(([k, n]) => el('button', { type: 'button', 'aria-pressed': k === (it.m || 'liso'), onclick: () => { if (k === 'liso') delete it.m; else it.m = k; toca(); } }, el('i', { style: { background: fondoDe({ c: it.c, m: k }) } }), n)))), beb && ['vaso', 'copa', 'rocas', 'botella', 'coctel', 'chemex'].includes(it.v) ? null : grupo(it.v === 'llevar' && beb ? 'Color del vaso' : 'Color de la loza', tonos(LOZAS, it.loza, c => { it.loza = c; toca(); }, 'Loza')),
       el('div', { className: 'fila' }, el('button', { className: 'b chico', disabled: !idx, onclick: () => mueve(-1) }, 'Mover antes'), el('button', { className: 'b chico', disabled: idx === t.items.length - 1, onclick: () => mueve(1) }, 'Mover después'),
         t.items.length < 80 ? el('button', { className: 'b chico', onclick: () => { const n = copia(it); n.id = nid(); n.n = (it.n + ' 2').slice(0, 40); t.items.splice(idx + 1, 0, n); salvar(); elegir(n.id); } }, 'Duplicar') : null,
-        el('button', { className: 'b chico', onclick: () => { t.items.splice(idx, 1); salvar(); S.det = null; F.filtrar(); dibLista(); avisar('Eliminado', 'Deshacer', () => { t.items.splice(idx, 0, it); salvar(); if (S.vista === 'editor' && S.t === t) elegir(it.id); }); } }, 'Eliminar'))]
+        el('button', { className: 'b chico', onclick: () => { t.items.splice(idx, 1); salvar(); S.det = null; F.ir('menu'); avisar('Eliminado', 'Deshacer', () => { t.items.splice(idx, 0, it); salvar(); if (S.vista === 'menu' && S.t === t) F.dibMenu(); }); } }, 'Eliminar'))]
   };
-  $('#p-items').replaceChildren(el('button', { className: 'texto-b atras', onclick: () => { S.det = null; $('.panel').scrollTop = 0; dibLista(); } }, 'Todos los productos'),
+  const salta = d => el('button', { className: 'b chico', disabled: !t.items[idx + d], onclick: () => elegir(t.items[idx + d].id) }, d < 0 ? 'Anterior' : 'Siguiente');
+  $('#e-cab').replaceChildren(el('button', { className: 'texto-b atras', onclick: () => F.ir('menu') }, 'Menú'), el('div', { className: 'fila' }, salta(-1), salta(1)));
+  $('#p-items').replaceChildren(
     el('div', { className: 'dos' }, campo('Nombre', el('input', { id: 'e-nombre', type: 'text', maxLength: 40, value: it.n, oninput: e => { it.n = e.target.value; rehacer(); } })), campo('Precio', el('input', { id: 'e-precio', type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: it.p || '', placeholder: '0', oninput: e => { it.p = Math.max(0, +e.target.value || 0); rehacer(); } }))),
     el('div', { className: 'seg sub' }, [['receta', 'Receta'], ['texto', 'Descripción'], ['estilo', 'Estilo']].map(([k, n]) => el('button', { 'aria-pressed': sub === k, onclick: () => { sub = k; dibDetalle(); } }, n))), ...partes[sub]().filter(Boolean));
   P.scrollTop = sc; if (act) [...P.querySelectorAll('button,select,input')].find(b => (b.id || b.ariaLabel || b.textContent) === act)?.focus({ preventScroll: true });
@@ -111,7 +109,7 @@ function dibLocal() {
     tx('dir', 'Dirección', 90), tx('hor', 'Horario', 90, 'Lunes a sábado, 8 a. m. a 7 p. m.'), el('div', { className: 'dos pareja' }, campo('WhatsApp para pedidos', el('input', { id: 'l-wa', type: 'text', inputMode: 'tel', maxLength: 24, value: t.wa || '', placeholder: 'Con indicativo de país', oninput: e => { t.wa = e.target.value.replace(/\D/g, ''); if (!t.wa) delete t.wa; rehacer(); } })), tx('ig', 'Instagram', 40, '@tucafe')),
     grupo('Letra de los títulos', el('div', { className: 'ops letras' }, Object.entries(LETRAS).map(([k, l]) => el('button', { type: 'button', 'aria-pressed': k === t.letra, style: { 'font-family': l.f, 'font-weight': l.w || 400 }, onclick: () => { t.letra = k; F.letra(t); rehacer(); dibLocal(); } }, l.n)))),
     grupo('Color de la portada', tonos(FONDOS, t.fondo, c => { t.fondo = c; rehacer(); dibLocal(); }, 'Portada')), grupo('Taza de la portada', tonos(LOZAS, t.loza, c => { t.loza = c; rehacer(); dibLocal(); }, 'Taza')),
-    el('div', { className: 'fila' }, el('button', { className: 'b chico lleno', onclick: () => { clearTimeout(pend); salvar(); F.ver('portada'); } }, 'Ver la portada'), el('button', { className: 'b chico', onclick: () => { clearTimeout(pend); salvar(); F.ver('panel'); } }, 'Ir a mis cafés')));
+    el('div', { className: 'fila' }, el('button', { className: 'b chico lleno', onclick: () => { clearTimeout(pend); salvar(); F.ver('portada'); } }, 'Ver la portada')));
   $('.panel').scrollTop = sc;
 }
 
@@ -148,6 +146,7 @@ async function dibComp() {
 const norma = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let nuevos = 0;
 function agregar(i, abrir) { const t = S.t; if (t.items.length >= 80) return avisar('Ochenta productos es el máximo por café'); const n = limpiarItem({ ...copia(i), id: nid() }); t.items.push(n); salvar(); nuevos++; if (abrir) { $('#dcat').close(); elegir(n.id); } return n; }
+F.abrirCatalogo = abrirCatalogo;
 function abrirCatalogo() {
   nuevos = 0; $('#c-busca').value = ''; $('#c-listo').textContent = 'Cerrar'; dibCatalogo('');
   $('#c-propio').replaceChildren(el('span', {}, 'O créalo tú:'), ...[['Bebida', { tipo: 'bebida', n: 'Bebida nueva', cat: 'caliente', capas: [['espresso', 3], ['leche', 5]] }], ['Sándwich', { tipo: 'plato', base: 'sandwich', n: 'Sándwich nuevo', pan: 'molde', rell: ['lechuga', 'tomate', 'queso'] }], ['Plato', { tipo: 'plato', base: 'croissant', n: 'Plato nuevo' }]].map(([n, i]) => el('button', { className: 'b chico', onclick: () => agregar({ ...i, c: FONDOS[S.t.items.length * 3 % 13] }, true) }, n)));
@@ -158,4 +157,4 @@ function dibCatalogo(q) {
   $('#catalogo').replaceChildren(...gs.flatMap(([g, its]) => [el('h3', {}, g), el('div', { className: 'rejilla' }, its.map(i => { const b = el('button', { style: { '--c': i.c, '--k': oscuro(i.c) ? '#fff' : '#2b1210' }, onclick: () => { if (!agregar(i)) return; b.classList.add('puesto'); m.textContent = 'Agregado'; $('#c-listo').textContent = `Listo (${nuevos})`; } }); const ya = S.t.items.some(x => x.n === i.n), m = el('span', {}, ya ? 'Ya está en la carta' : 'Agregar'); b.append(foto(i), el('b', {}, i.n), m); return b; }))]), gs.length ? '' : el('p', {}, 'No hay nada con ese nombre. Puedes crearlo tú con los botones de arriba.'));
 }
 $('#c-busca').oninput = e => dibCatalogo(e.target.value);
-$('#dcat').addEventListener('close', () => { if (nuevos && !S.det) { F.filtrar(S.t.items.at(-1).id); dibLista(); avisar(nuevos === 1 ? 'Agregaste 1 producto' : `Agregaste ${nuevos} productos`); } });
+$('#dcat').addEventListener('close', () => { if (nuevos && S.vista === 'menu') { F.dibMenu(); avisar(nuevos === 1 ? 'Agregaste 1 producto' : `Agregaste ${nuevos} productos`); } });

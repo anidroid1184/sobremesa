@@ -4,6 +4,7 @@ import { foto, yaLista } from './fotos.js';
 import { $, el, oscuro, tintaDe, avisar, S, alergenos, precio, motivo, fondoDe } from './comun.js';
 import './panel.js';
 import './caja.js';
+import './admin.js';
 
 const sel = () => S.lista[S.E.i] || S.lista[0];
 const letra = t => { const l = LETRAS[t?.letra] || LETRAS.gordita; document.body.style.setProperty('--disp', l.f); document.body.style.setProperty('--peso', l.w || 400); };
@@ -21,23 +22,25 @@ function pintar(c, desde, m = '') {
 // ---------- vistas ----------
 let taza = '';
 function ver(v) {
-  S.vista = v; document.body.dataset.vista = v; cerrarPlato(); cerrarFicha();
-  for (const s of ['portada', 'panel', 'rejilla', 'carta', 'mesa', 'caja', 'editor']) $('#' + s).hidden = s !== v;
-  const t = S.t, loza = t?.loza || '#ffffff', fondo = t?.fondo || '#ff9eb5'; letra(v === 'panel' ? null : t); $('#titulo').style.opacity = '';
+  if (S.vista === 'editor' && v !== 'editor') S.fn.guardarYa();
+  S.vista = v; document.body.dataset.vista = v; S.fn.alVer(v); cerrarPlato(); cerrarFicha();
+  for (const s of ['portada', 'panel', 'rejilla', 'carta', 'mesa', 'caja', 'editor', 'inicio', 'menu', 'ajustes']) $('#' + s).hidden = s !== v;
+  const t = S.t, loza = t?.loza || '#ffffff', fondo = t?.fondo || '#ff9eb5'; letra(S.fn.esAdmin(v) ? null : t); $('#titulo').style.opacity = '';
   if (v === 'portada') {
     if (taza !== loza) S.E.pintarPortada(taza = loza); pintar(fondo);
     $('#local').textContent = t ? t.local : 'Sobremesa'; $('#lema').textContent = t ? t.lema : 'Menús en 3D para cafés que quieren antojar';
-    $('#entrar').textContent = t ? 'Ver la carta' : 'Mis cafés';
-    const s = $('#segundo'); s.textContent = !t ? 'Ver un ejemplo' : S.cliente ? 'Sobre el café' : 'Mis cafés'; s.hidden = S.cliente && t && !(t.hist || t.dir || t.hor || t.ig || t.wa) || !t && !S.tiendas.length;
+    $('#entrar').textContent = t ? 'Ver la carta' : 'Administrar';
+    const s = $('#segundo'); s.textContent = !t ? 'Ver un ejemplo' : S.cliente ? 'Sobre el café' : 'Administrar'; s.hidden = S.cliente && t && !(t.hist || t.dir || t.hor || t.ig || t.wa) || !t && !S.tiendas.length;
     document.title = t && S.cliente ? t.local : 'Sobremesa'; requestAnimationFrame(ajustarNombre);
   }
   if (v === 'mesa') { pintar(fondo); pintarMesa(true); }
   if (v === 'rejilla') { pintar('#ffffff', null); dibRejilla(); }
-  if (v === 'caja') pintar('#ffffff', null);
+  if (['caja', 'inicio', 'menu', 'ajustes'].includes(v)) pintar('#ffffff', null);
   if (v === 'panel') { S.t = null; pintar('#ffffff'); S.fn.dibTiendas(); }
   S.E.modo(v, $(`#${v} .hueco`));
 }
-function abrirTienda(t, v = 'portada') { S.t = t; S.cat = 'todo'; S.mesa = {}; S.E.vaciar(); contar(); if (v === 'carta') abrirRejilla(); else ver(v); }
+function usar(t) { S.t = t; S.cat = 'todo'; S.mesa = {}; S.E.vaciar(); contar(); }
+function abrirTienda(t, v = 'portada') { usar(t); if (v === 'carta') abrirRejilla(); else ver(v); }
 async function entrar(destino) {
   if (entrar.ya) return; entrar.ya = true; const P = $('#portada'); P.style.transition = 'opacity .3s'; P.style.opacity = 0;
   const ola = $('#ola'), con = !calma.matches, z = S.E.zambullir(); // la cámara cae dentro del café
@@ -58,13 +61,13 @@ function dibCats() {
   $('#cats').replaceChildren(...Object.entries(CATS).filter(([k]) => k === 'todo' || its.some(i => i.cat === k)).map(([k, n]) => el('button', { 'aria-pressed': k === S.cat, onclick: () => { cerrarPlato(); S.cat = k; filtrar(); $('#cats [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); } }, n)));
 }
 function abrirCarta(id) {
-  if (!S.t.items.length) return S.fn.abrirEditor();
+  if (!S.t.items.length) return S.fn.ir('menu');
   $('#volver').textContent = S.t.local; $('#editar').hidden = S.cliente; filtrar(id); ver('carta'); mostrar(sel());
 }
 function mostrar(it) {
   if (!it) return; const t = $('#titulo'); let n = 0;
   t.replaceChildren(...it.n.split(' ').flatMap(p => [el('span', {}, [...p].map(l => el('b', { style: { 'animation-delay': n++ * 16 + 'ms' } }, l))), ' '])); t.setAttribute('aria-label', it.n);
-  $('#desc').textContent = it.d; $('#precio').textContent = it.p ? precio(S.t, it.p) : '';
+  $('#desc').textContent = it.d; $('#precio').textContent = it.p ? precio(S.t, it.p) : ''; $('#poner').disabled = !!it.ag; $('#poner').textContent = it.ag ? 'Agotado' : 'A mi mesa';
   const i = S.lista.indexOf(it); $('#antes').disabled = i <= 0; $('#despues').disabled = i >= S.lista.length - 1;
   pintar(it.c, undefined, it.m); if (!$('#ficha').hidden) dibFicha(it); ajustarTitulo();
 }
@@ -123,7 +126,7 @@ function rotular() {
 // ---------- mi mesa ----------
 const enMesa = () => S.t.items.filter(i => S.mesa[i.id]);
 function contar() { const n = Object.values(S.mesa).reduce((a, b) => a + b, 0), cs = document.querySelectorAll('.cuenta'); cs.forEach(c => { c.textContent = n; c.classList.remove('salta'); void c.offsetWidth; if (n) c.classList.add('salta'); }); }
-$('#poner').onclick = () => { const it = sel(); S.mesa[it.id] = (S.mesa[it.id] || 0) + 1; S.E.saltar(); contar(); };
+$('#poner').onclick = () => { const it = sel(); if (it.ag) return; S.mesa[it.id] = (S.mesa[it.id] || 0) + 1; S.E.saltar(); contar(); };
 function pintarMesa(escena) {
   const its = enMesa(), m = S.mesa, suma = its.reduce((s, i) => s + i.p * m[i.id], 0);
   $('#pedido').replaceChildren(...its.map(i => el('li', {}, foto(i), el('span', {}, i.n), el('span', { className: 'cant' }, el('button', { 'aria-label': 'Quitar ' + i.n, onclick: () => cambiar(i.id, -1) }, '−'), m[i.id], el('button', { 'aria-label': 'Sumar ' + i.n, onclick: () => cambiar(i.id, 1) }, '+')), el('span', {}, i.p ? precio(S.t, i.p * m[i.id]) : ''))));
@@ -136,7 +139,7 @@ function cambiar(id, d) { const m = S.mesa; m[id] = Math.max(0, (m[id] || 0) + d
 // ---------- cuadrícula: la carta completa, con buscador ----------
 const norma = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const loQueTiene = i => norma([i.n, i.d, i.hist, i.ficha?.notas, i.ficha?.origen, CATS[i.cat], ...(i.et || []).map(e => ETIQUETAS[e]), ...i.tops.map(t => TOQUES[t].n), ...(i.capas || []).map(c => CAPAS[c[0]].n), ...(i.rell || []).map(r => RELLENOS[r].n), i.base ? PLATOS[i.base].n : '', i.pan ? PANES[i.pan].n : ''].join(' '));
-function abrirRejilla() { if (!S.t.items.length) return S.cliente ? avisar('Este café todavía no tiene productos') : S.fn.abrirEditor(); S.cat = 'todo'; $('#r-busca').value = ''; ver('rejilla'); $('#rejilla').scrollTop = 0; }
+function abrirRejilla() { if (!S.t.items.length) return S.cliente ? avisar('Este café todavía no tiene productos') : S.fn.ir('menu'); S.cat = 'todo'; $('#r-busca').value = ''; ver('rejilla'); $('#rejilla').scrollTop = 0; }
 function dibRejilla() {
   const t = S.t, R = $('#rejilla'); R.style.setProperty('--f', t.fondo); R.style.setProperty('--ft', tintaDe(t.fondo)); R.style.setProperty('--fi', oscuro(t.fondo) ? '#2b1210' : '#fff');
   $('#r-volver').textContent = t.local; $('#r-nombre').textContent = t.lema || t.local; $('#r-editar').hidden = S.cliente; llenar(true);
@@ -145,8 +148,8 @@ function llenar(entrada) {
   const its = S.t.items, q = norma($('#r-busca').value.trim()).split(/\s+/).filter(Boolean); if (S.cat !== 'todo' && !its.some(i => i.cat === S.cat)) S.cat = 'todo';
   $('#r-cats').replaceChildren(...Object.entries(CATS).filter(([k]) => k === 'todo' || its.some(i => i.cat === k)).map(([k, n]) => el('button', { 'aria-pressed': k === S.cat, onclick: () => { S.cat = k; llenar(true); } }, n)));
   const vis = its.filter(i => (S.cat === 'todo' || i.cat === S.cat) && q.every(p => loQueTiene(i).includes(p)));
-  $('#r-lista').replaceChildren(...vis.map((i, n) => el('button', { className: 'pieza' + (i.et?.includes('reco') && !q.length ? ' grande' : ''), 'data-id': i.id, style: { background: fondoDe(i), color: tintaDe(i.c), 'animation-delay': entrada ? Math.min(n, 14) * 38 + 'ms' : '0ms' }, onclick: e => volar(i, e.currentTarget, vis) },
-    foto(i), i.et ? el('em', {}, ETIQUETAS[i.et[0]]) : null, el('b', {}, i.n), el('span', {}, i.p ? precio(S.t, i.p) : ''))));
+  $('#r-lista').replaceChildren(...vis.map((i, n) => el('button', { className: 'pieza' + (i.et?.includes('reco') && !q.length ? ' grande' : '') + (i.ag ? ' agotada' : ''), 'data-id': i.id, style: { background: fondoDe(i), color: tintaDe(i.c), 'animation-delay': entrada ? Math.min(n, 14) * 38 + 'ms' : '0ms' }, onclick: e => volar(i, e.currentTarget, vis) },
+    foto(i), i.ag ? el('em', {}, 'Agotado') : i.et ? el('em', {}, ETIQUETAS[i.et[0]]) : null, el('b', {}, i.n), el('span', {}, i.p ? precio(S.t, i.p) : ''))));
   $('#r-nada').hidden = vis.length > 0; $('#r-nada').textContent = 'No encontramos eso en la carta. Prueba con otra palabra o mira todo.';
 }
 // Al tocar una pieza, su color inunda la pantalla y el plato vuela hasta el centro, donde lo recibe el modelo 3D
@@ -172,15 +175,15 @@ async function cerrarVuelo() {
 }
 
 // ---------- controles ----------
-Object.assign(S.fn, { ver, pintar, filtrar, mostrar, abrirCarta, abrirRejilla, abrirTienda, sel, letra, contar, taza: c => S.E.pintarPortada(taza = c) });
+Object.assign(S.fn, { ver, pintar, filtrar, mostrar, abrirCarta, abrirRejilla, abrirTienda, usar, sel, letra, contar, taza: c => S.E.pintarPortada(taza = c) });
 document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
-document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-$('#entrar').onclick = () => entrar(() => S.t ? abrirRejilla() : ver('panel'));
-$('#segundo').onclick = () => !S.t ? entrar(() => abrirTienda(S.tiendas.find(t => t.demo) || S.tiendas[0], 'carta')) : S.cliente ? infoCafe() : ver('panel');
-$('#volver').onclick = cerrarVuelo; $('#editar').onclick = () => S.fn.abrirEditor(sel().id); $('#verlista').onclick = cerrarVuelo; $('#r-volver').onclick = () => ver('portada'); $('#r-mesa').onclick = () => ver('mesa'); $('#r-editar').onclick = () => S.fn.abrirEditor();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && !d.classList.contains('fija')) d.close(); }));
+$('#entrar').onclick = () => entrar(() => S.t ? abrirRejilla() : S.fn.ir('todos'));
+$('#segundo').onclick = () => !S.t ? entrar(() => abrirTienda(S.tiendas.find(t => t.demo) || S.tiendas[0], 'carta')) : S.cliente ? infoCafe() : S.fn.ir('inicio');
+$('#volver').onclick = cerrarVuelo; $('#editar').onclick = () => S.fn.ir('editar', { id: sel().id }); $('#verlista').onclick = cerrarVuelo; $('#r-volver').onclick = () => ver('portada'); $('#r-mesa').onclick = () => ver('mesa'); $('#r-editar').onclick = () => S.fn.ir('menu');
 $('#r-busca').oninput = () => llenar(false);
 $('#vermesa').onclick = () => ver('mesa'); $('#mesavolver').onclick = () => abrirRejilla();
-$('#antes').onclick = () => mover(-1); $('#despues').onclick = () => mover(1); $('#p-inicio').onclick = () => { S.t = null; ver('portada'); };
+$('#antes').onclick = () => mover(-1); $('#despues').onclick = () => mover(1);
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; if (e.key === 'ArrowLeft') mover(-1); if (e.key === 'ArrowRight') mover(1); if (e.key === 'Escape') { if (S.E.abierto) cerrarPlato(); else if (!$('#ficha').hidden) cerrarFicha(); else if (S.vista === 'carta') cerrarVuelo(); } });
 addEventListener('resize', () => S.vista === 'carta' ? ajustarTitulo() : S.vista === 'portada' && ajustarNombre());
 let rueda = 0; addEventListener('wheel', e => { if (S.vista !== 'carta' || document.querySelector('dialog[open]') || e.target.closest?.('#ficha')) return; const t = performance.now(), d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 12 && t - rueda > 420) { rueda = t; mover(Math.sign(d)); } }, { passive: true });
@@ -203,7 +206,7 @@ async function ruta() {
 try {
   const t = await ruta(); if (!S.cliente) S.tiendas = await cargarTiendas();
   S.E = crearEscena($('#lienzo')); S.E.alCambiar = () => S.vista === 'carta' && mostrar(S.lista[S.E.actual] || sel()); S.E.alCuadro = rotular;
-  S.t = t; pintar(t?.fondo || '#ff9eb5', null); ver('portada'); S.E.empezar(); $('#pista').textContent = matchMedia('(pointer:fine)').matches ? 'Revuelve el café con el cursor' : 'Revuelve el café con el dedo';
+  S.t = t; pintar(t?.fondo || '#ff9eb5', null); if (!S.cliente && location.hash.startsWith('#admin')) S.fn.deRuta(); else ver('portada'); S.E.empezar(); $('#pista').textContent = matchMedia('(pointer:fine)').matches ? 'Revuelve el café con el cursor' : 'Revuelve el café con el dedo';
   document.body.classList.toggle('cliente', S.cliente);
   addEventListener('hashchange', () => location.hash.startsWith('#m=') && location.reload());
   if (!calma.matches) setTimeout(() => { let a = 0; const id = setInterval(() => { a += .22; if (a > 5 || S.vista !== 'portada') return clearInterval(id); S.E.flu.revolver(.5 + .2 * Math.cos(a), .5 + .2 * Math.sin(a), -Math.sin(a) * .5, Math.cos(a) * .5); }, 30); }, 1400);

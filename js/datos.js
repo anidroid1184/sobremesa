@@ -141,7 +141,7 @@ export function alergenos(it) {
   it.tops.forEach(t => add(TOQUES[t]));
   return [...s];
 }
-export const precio = (m, n) => `${m.moneda} ${Number(n || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })}`;
+export const precio = (m, n) => `${m.moneda}\u00a0${Number(n || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })}`;
 
 const hex = (x, d) => /^#[0-9a-f]{6}$/i.test(x) ? x : d;
 const txt = (x, n) => String(x ?? '').slice(0, n);
@@ -161,6 +161,7 @@ export function limpiarItem(i, k = 0) {
     if (o.base === 'sandwich') { o.pan = de(PANES, i.pan, 'molde'); o.rell = (Array.isArray(i.rell) ? i.rell : []).filter(t => de(RELLENOS, t)).slice(0, 8); }
   }
   if (i.hist) o.hist = txt(i.hist, 700);
+  if (i.ag) o.ag = 1; // agotado
   if (i.m && i.m !== 'liso' && de(MOTIVOS, i.m)) o.m = i.m;
   if (Array.isArray(i.et)) { const e = i.et.filter((t, j, a) => de(ETIQUETAS, t) && a.indexOf(t) === j); if (e.length) o.et = e; }
   const f = i.ficha && typeof i.ficha === 'object' ? i.ficha : {}, g = {};
@@ -182,18 +183,19 @@ export function limpiar(m) {
   o.items = items; return o;
 }
 
-const LL = 'sobremesa.tiendas.v2', V1 = 'sobremesa.menu.v1';
+export const LL = 'sobremesa.tiendas.v2'; const V1 = 'sobremesa.menu.v1';
 export const copia = x => JSON.parse(JSON.stringify(x));
 export const nid = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 export const DEMOS = ['sobremesa', 'nube-fria', 'miga-y-grano'];
 export async function leerPublicada(s) { try { const r = await fetch(`tiendas/${slug(s)}.json`, { cache: 'no-cache' }); return r.ok ? limpiar(await r.json()) : null; } catch { return undefined; } }
 export async function cargarTiendas() {
   let g = null; try { g = JSON.parse(localStorage.getItem(LL)); } catch {}
-  if (Array.isArray(g)) return g.map(limpiar).filter(Boolean).map(conUid);
+  if (Array.isArray(g)) return sanas(g);
   const ts = (await Promise.all(DEMOS.map(leerPublicada))).filter(Boolean);
   try { const v = limpiar(JSON.parse(localStorage.getItem(V1))); if (v) { v.slug = libre(v.slug, ts); ts.unshift(v); } } catch {} // lo hecho en la primera versión no se pierde
   return ts.map(conUid);
 }
+export const sanas = g => g.map(limpiar).filter(Boolean).map(conUid);
 const conUid = t => (t.uid ||= t.demo ? 'demo-' + t.slug : nid(), t);
 export function guardarTiendas(ts) { try { localStorage.setItem(LL, JSON.stringify(ts)); return true; } catch { return false; } }
 export function libre(s, ts, menos) { s = slug(s) || 'cafe'; let r = s, n = 2; while (ts.some(t => t !== menos && t.slug === r)) r = `${s}-${n++}`; return r; }

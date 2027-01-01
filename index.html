@@ -23,8 +23,8 @@
 </section>
 
 <section id="panel" hidden>
-  <div class="hoja"><header><button class="marca" id="p-inicio" aria-label="Volver al inicio">Sobremesa</button><button class="b chico lleno" id="p-nuevo">Nuevo café</button></header>
-  <h2>Mis cafés</h2><p id="p-nota"></p><div id="p-resumen"></div><div id="tiendas"></div>
+  <div class="hoja"><header><h2>Mis cafés</h2><button class="b chico lleno" id="p-nuevo">Nuevo café</button></header>
+  <p id="p-nota"></p><div id="p-resumen"></div><div id="tiendas"></div>
   <footer><p>Tus cafés se guardan en este navegador. Descarga una copia para no perderlos o para seguir en otro equipo.</p><div class="fila"><button class="b chico" id="p-copia">Descargar copia</button><button class="b chico" id="p-abrir">Abrir copia o menú</button></div><input type="file" id="p-archivo" accept=".json,application/json" hidden></footer></div>
 </section>
 
@@ -46,10 +46,19 @@
 </section>
 
 <section id="caja" hidden>
-  <div class="hoja"><header><button class="texto-b atras" id="k-volver">Mis cafés</button><button class="b chico" id="k-carta">Ver la carta</button></header>
-  <h2 id="k-nombre"></h2><div class="seg sub" role="tablist"><button role="tab" id="k-t-mesas">Mesas</button><button role="tab" id="k-t-ventas">Ventas</button><button role="tab" id="k-t-inv">Inventario</button></div>
-  <div id="k-cuerpo"></div></div>
+  <div class="hoja"><header><h2 id="k-nombre"></h2></header><div id="k-cuerpo"></div></div>
 </section>
+
+<section id="inicio" hidden><div class="hoja"><header><h2 id="i-nombre"></h2></header><div id="i-cuerpo"></div></div></section>
+
+<section id="menu" hidden>
+  <div class="hoja"><header><h2>Menú</h2><button class="b chico lleno" id="u-agregar">Agregar productos</button></header>
+  <input type="search" id="u-busca" placeholder="Buscar producto" aria-label="Buscar en el menú" autocomplete="off"><div class="ops" id="u-filtros" role="group" aria-label="Filtrar"></div>
+  <div class="tcab" id="u-cab"></div><div id="u-lista"></div><p id="u-nada" class="leyenda" role="status" hidden></p>
+  <div id="u-lote" role="group" aria-label="Acciones para los productos elegidos" hidden></div></div>
+</section>
+
+<section id="ajustes" hidden><div class="hoja"><header><h2>Ajustes</h2></header><div id="j-cuerpo"></div></div></section>
 
 <section id="mesa" hidden>
   <header><button class="b chico" id="mesavolver">Seguir mirando</button></header>
@@ -59,13 +68,19 @@
 
 <section id="editor" hidden>
   <div class="hueco"></div>
-  <div class="panel"><header><div class="seg" role="tablist"><button role="tab" id="t-items" aria-controls="p-items">Productos</button><button role="tab" id="t-local" aria-controls="p-local">Mi café</button><button role="tab" id="t-comp" aria-controls="p-comp">Compartir</button></div><button class="b chico lleno" id="listo">Listo</button></header>
-    <div id="p-items" role="tabpanel"></div><div id="p-local" role="tabpanel" hidden></div><div id="p-comp" role="tabpanel" hidden></div></div>
+  <div class="panel"><header id="e-cab"></header>
+    <div id="p-items"></div><div id="p-local" hidden></div><div id="p-comp" hidden></div></div>
 </section>
 </main>
 
+<nav id="lado" aria-label="Administración"><button class="marca" id="a-marca" aria-label="Sobremesa, ir a la portada">Sobremesa</button><select class="a-tienda" aria-label="Café que administras"></select><div id="a-nav"></div><button class="b chico" data-carta>Ver la carta</button></nav>
+<div id="alto"><select class="a-tienda" aria-label="Café que administras"></select><button class="b chico" data-carta>Ver la carta</button></div>
+<nav id="bajo" aria-label="Administración"></nav>
+
 <svg id="ola" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q12.5 2 25 12T50 12T75 12T100 12V120H0Z"/></svg>
 <dialog id="dmesa"><header><h2 id="m-n"></h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="m-cuerpo"></div></dialog>
+<dialog id="dmas"><header><h2>Más</h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="a-mas"></div></dialog>
+<dialog id="dprecio"><header><h2>Ajustar precios</h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="x-cuerpo"></div></dialog>
 <dialog id="dcobro"><header><h2>Cobrar</h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="o-cuerpo"></div></dialog>
 <dialog id="drecibo"><div id="recibo"></div><div class="fila"><button class="b chico lleno" id="v-imprimir">Imprimir</button><a class="b chico" id="v-whats" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="b chico" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="dinfo"><header><h2 id="i-n"></h2><button class="b chico" data-cerrar>Cerrar</button></header><div id="infocafe"></div></dialog>
