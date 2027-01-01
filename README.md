@@ -1,69 +1,69 @@
 # Sobremesa
 
-Menús interactivos en 3D para cafés, con un panel para administrar varias tiendas.
+Interactive 3D menus for coffee shops, with a panel to manage several stores. The app is in Spanish.
 
-**Ábrela aquí:** https://anidroid1184.github.io/sobremesa/
+**Open it here:** https://anidroid1184.github.io/sobremesa/
 
-![Carta de Nube Fría, uno de los cafés de ejemplo](docs/captura.jpg)
+![Menu of Nube Fría, one of the sample coffee shops](docs/captura.jpg)
 
-## Por qué existe
+## Why it exists
 
-La carta de un café casi siempre es un PDF o una lista. Sobremesa la convierte en algo que da gusto recorrer: el cliente ve cada bebida y cada plato armarse en 3D antes de pedir. Quien administra varios cafés crea la carta de cada uno desde un solo panel.
+A coffee shop's menu is almost always a PDF or a list. Sobremesa turns it into something that is a pleasure to browse: customers see each drink and each dish come together in 3D before they order. Whoever manages several coffee shops creates the menu of each one from a single panel.
 
-## Qué hace
+## What it does
 
-- **Carta:** cada bebida se sirve capa por capa y cada plato se arma solo. "Por dentro" separa los ingredientes y "Descripción" cuenta el origen, las notas de cata y la receta.
-- **Administración:** un espacio aparte de la carta, en [`/admin/`](https://anidroid1184.github.io/sobremesa/admin/), con una sección para cada tarea: inicio, mesas, ventas, inventario, menú, mi café, compartir y ajustes.
-- **Menú:** todos los productos en una tabla para cambiar precios, marcar agotados y recomendados, ordenar, copiar a otro café y ajustar varios a la vez.
-- **Mis cafés:** cada tienda tiene su carta, sus colores, su letra y su enlace.
-- **Cuadrícula:** toda la carta a la vista, con categorías y buscador por nombre, ingrediente u origen. Al tocar un plato, vuela hasta el centro y se abre en 3D.
-- **Caja:** mesas con su cuenta al lado, cobro con propina, recibo, ventas e inventario de cada café, más un resumen de todas las tiendas.
-- **Catálogo:** más de 80 recetas listas (cold brew, matcha, sándwiches, desayunos, dulces) que se editan con libertad.
-- **Compartir:** enlace corto y afiche con código QR para las mesas.
+- **Menu:** each drink is poured layer by layer and each dish assembles itself. "Por dentro" (Inside) separates the ingredients, and "Descripción" (Description) tells the origin, the tasting notes and the recipe.
+- **Administration:** a space apart from the menu, at [`/admin/`](https://anidroid1184.github.io/sobremesa/admin/), with a section for each task: home, tables, sales, inventory, menu, my coffee shop, share and settings.
+- **Menu table:** every product in one table to change prices, mark items as sold out or recommended, sort, copy to another coffee shop and adjust several at once.
+- **My coffee shops:** each store has its own menu, colors, typeface and link.
+- **Grid:** the whole menu in view, with categories and search by name, ingredient or origin. When you tap a dish, it flies to the center and opens in 3D.
+- **Checkout:** tables with their bill alongside, payment with tip, receipt, sales and inventory for each coffee shop, plus a summary of all the stores.
+- **Catalog:** more than 80 ready-made recipes (cold brew, matcha, sandwiches, breakfasts, desserts) that you can edit freely.
+- **Share:** a short link and a poster with a QR code for the tables.
 
-## Recorrido
+## Tour
 
-Lo que ve el cliente y lo que ve quien administra:
+What the customer sees and what the manager sees:
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/carta.jpg" alt="La carta: cuadrícula con categorías y buscador"><br><b>La carta</b><br>Cuadrícula con categorías y buscador.</td>
-<td width="50%" valign="top"><img src="docs/plato.jpg" alt="Un plato: se abre en 3D, con su precio y su descripción"><br><b>Un plato</b><br>Se abre en 3D, con su precio y su descripción.</td>
+<td width="50%" valign="top"><img src="docs/carta.jpg" alt="The menu: a grid with categories and search"><br><b>The menu</b><br>A grid with categories and search.</td>
+<td width="50%" valign="top"><img src="docs/plato.jpg" alt="A dish: it opens in 3D, with its price and description"><br><b>A dish</b><br>It opens in 3D, with its price and description.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/dentro.jpg" alt="Por dentro: el plato se separa para mostrar sus ingredientes"><br><b>Por dentro</b><br>El plato se separa para mostrar sus ingredientes.</td>
-<td width="50%" valign="top"><img src="docs/panel.jpg" alt="Mis cafés: todas las tiendas en un solo lugar"><br><b>Mis cafés</b><br>Todas las tiendas en un solo lugar.</td>
+<td width="50%" valign="top"><img src="docs/dentro.jpg" alt="Inside: the dish comes apart to show its ingredients"><br><b>Inside</b><br>The dish comes apart to show its ingredients.</td>
+<td width="50%" valign="top"><img src="docs/panel.jpg" alt="My coffee shops: every store in one place"><br><b>My coffee shops</b><br>Every store in one place.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/editor.jpg" alt="Editor: receta, descripción, colores y fondo de un producto"><br><b>Editor</b><br>Receta, descripción, colores y fondo de cada producto, con el modelo al lado.</td>
-<td width="50%" valign="top"><img src="docs/caja.jpg" alt="Mesas: el salón y la cuenta de la mesa elegida"><br><b>Mesas</b><br>El salón y la cuenta de la mesa elegida, lado a lado.</td>
+<td width="50%" valign="top"><img src="docs/editor.jpg" alt="Editor: recipe, description, colors and background of a product"><br><b>Editor</b><br>Recipe, description, colors and background of each product, with the model alongside.</td>
+<td width="50%" valign="top"><img src="docs/caja.jpg" alt="Tables: the room and the bill of the chosen table"><br><b>Tables</b><br>The room and the bill of the chosen table, side by side.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/inicio.jpg" alt="Inicio: ventas del día, mesas abiertas y pendientes"><br><b>Inicio</b><br>Ventas del día, mesas abiertas y lo que falta por hacer.</td>
-<td width="50%" valign="top"><img src="docs/menu.jpg" alt="Menú: tabla con precio, disponibilidad y recomendados"><br><b>Menú</b><br>Precios, disponibilidad y cambios en grupo.</td>
+<td width="50%" valign="top"><img src="docs/inicio.jpg" alt="Home: sales of the day, open tables and pending tasks"><br><b>Home</b><br>Sales of the day, open tables and what is left to do.</td>
+<td width="50%" valign="top"><img src="docs/menu.jpg" alt="Menu table: price, availability and recommended items"><br><b>Menu table</b><br>Prices, availability and bulk changes.</td>
 </tr>
 </table>
 
-## Cómo está hecho
+## How it is made
 
-JavaScript puro y three.js, sin compilación. Todos los modelos 3D se generan con código.
+Plain JavaScript and three.js, with no build step. Every 3D model is generated by code.
 
-| Archivo | Qué hace |
+| File | What it does |
 | --- | --- |
-| `js/datos.js` | Ingredientes, validación, guardado y enlaces |
-| `js/plantillas.js` | Catálogo de recetas |
-| `js/modelos.js`, `js/cocina.js` | Vajilla, bebidas, platos y sándwiches en 3D |
-| `js/fluido.js` | Simulación del latte de la portada |
-| `js/escena.js` | Cámara, carrusel, animaciones y mesa |
-| `js/fotos.js` | Fotos de producto a partir de los modelos |
-| `js/app.js` | La carta que ve el cliente |
-| `js/caja.js` | Mesas, cobro, ventas e inventario |
-| `js/admin.js` | Navegación de la administración, tabla del menú y ajustes |
-| `js/panel.js` | Mis cafés, editor, catálogo y publicación |
+| `js/datos.js` | Ingredients, validation, storage and links |
+| `js/plantillas.js` | Recipe catalog |
+| `js/modelos.js`, `js/cocina.js` | Tableware, drinks, dishes and sandwiches in 3D |
+| `js/fluido.js` | Simulation of the latte on the home page |
+| `js/escena.js` | Camera, carousel, animations and table |
+| `js/fotos.js` | Product photos made from the models |
+| `js/app.js` | The menu the customer sees |
+| `js/caja.js` | Tables, payment, sales and inventory |
+| `js/admin.js` | Administration navigation, menu table and settings |
+| `js/panel.js` | My coffee shops, editor, catalog and publishing |
 
-## Instalar y ejecutar
+## Install and run
 
-Necesitas [Git](https://git-scm.com) y [Node.js](https://nodejs.org) para el servidor local. No hay dependencias que instalar ni compilación.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) for the local server. There are no dependencies to install and no build step.
 
 ```sh
 git clone https://github.com/anidroid1184/sobremesa.git
@@ -71,34 +71,34 @@ cd sobremesa
 npx http-server . -c-1
 ```
 
-Abre http://localhost:8080. Si no tienes Node, `python3 -m http.server 8080` hace lo mismo.
+Open http://localhost:8080. If you do not have Node, `python3 -m http.server 8080` does the same.
 
-Hay que abrirla con un servidor: con doble clic en `index.html` el navegador bloquea los módulos. Sin nada más en la dirección se abre la portada, y en `/admin/` la administración; con `?cafe=nube-fria` se abre la carta de ese café, como la ve un cliente.
+It has to be opened through a server: if you double-click `index.html`, the browser blocks the modules. With nothing else in the address you get the home page, and the administration is at `/admin/`; with `?cafe=nube-fria` you get the menu of that coffee shop, as a customer sees it.
 
-## Haz tu propia versión
+## Make your own version
 
-1. Haz un fork de este repositorio en GitHub.
-2. En tu copia, abre **Settings > Pages**, elige **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`, y guarda.
-3. En uno o dos minutos queda en `https://tu-usuario.github.io/sobremesa/`. Desde ahí, cada push a `main` la actualiza.
+1. Fork this repository on GitHub.
+2. In your copy, open **Settings > Pages**, choose **Deploy from a branch**, the `main` branch and the `/ (root)` folder, and save.
+3. In a minute or two it will be at `https://your-username.github.io/sobremesa/`. From then on, every push to `main` updates it.
 
-Los cafés publicados son los archivos de `tiendas/`, y las recetas del catálogo están en `js/plantillas.js`.
+The published coffee shops are the files in `tiendas/`, and the catalog recipes are in `js/plantillas.js`.
 
-## Publicar un café
+## Publish a coffee shop
 
-1. En la administración, abre **Compartir** y descarga el archivo del café.
-2. Súbelo a la carpeta [`tiendas/`](tiendas) del repositorio.
-3. En uno o dos minutos queda en `https://anidroid1184.github.io/sobremesa/?cafe=nombre-del-cafe`, o en la dirección de tu copia.
+1. In the administration, open **Compartir** (Share) and download the file of the coffee shop.
+2. Upload it to the [`tiendas/`](tiendas) folder of the repository.
+3. In a minute or two it will be at `https://anidroid1184.github.io/sobremesa/?cafe=coffee-shop-name`, or at the address of your copy.
 
-Para actualizarlo se sube el archivo de nuevo. El enlace y el QR no cambian.
+To update it, upload the file again. The link and the QR code do not change.
 
-## Estado y datos
+## Status and data
 
-Por ahora todo es frontend. Los cafés, las ventas y el inventario se guardan en el navegador donde se trabaja, y "Descargar copia" los respalda. No hay inicio de sesión ni sincronización entre equipos, así que `/admin/` no es privado: cada quien ve solo los datos de su propio navegador. Dos pestañas del mismo navegador sí se mantienen al día. En `js/caja.js`, las funciones `lee()` y `graba()` son los puntos por donde se conectaría un servidor. El recibo es interno, no una factura electrónica.
+For now everything is frontend. Coffee shops, sales and inventory are saved in the browser where you work, and "Descargar copia" (Download a copy) backs them up. There is no sign-in and no sync between devices, so `/admin/` is not private: each person sees only the data in their own browser. Two tabs of the same browser do stay in sync. In `js/caja.js`, the functions `lee()` and `graba()` are the points where a server would connect. The receipt is internal, not an electronic invoice.
 
-Los cafés de ejemplo y sus precios son inventados.
+The sample coffee shops and their prices are made up.
 
-## Planes a futuro
+## Roadmap
 
-- [ ] Seguir mejorando el diseño de la carta y del panel.
-- [ ] Un servidor que guarde los cafés, las ventas y el inventario.
-- [ ] Inicio de sesión y sincronización entre equipos.
+- [ ] Keep improving the design of the menu and the panel.
+- [ ] A server that stores the coffee shops, the sales and the inventory.
+- [ ] Sign-in and sync between devices.
