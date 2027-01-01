@@ -97,6 +97,10 @@ For now everything is frontend. Coffee shops, sales and inventory are saved in t
 
 The sample coffee shops and their prices are made up.
 
+## Contributing and security
+
+Every change goes through a pull request with automatic checks: commit messages, versions, secrets, vulnerable packages and code analysis. [CONTRIBUTING.md](CONTRIBUTING.md) explains the rules and [SECURITY.md](SECURITY.md) how to report a vulnerability.
+
 ## Roadmap
 
 - [ ] Keep improving the design of the menu and the panel.
